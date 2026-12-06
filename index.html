@@ -162,10 +162,8 @@
   </section>
 
   <!-- Telemetry tiles -->
-  <section class="card c3 tile"><h3><span>SENSOR NODE</span><span class="id" id="sensorPort">--</span></h3><div class="v" id="sensorState">--</div></section>
-  <section class="card c3 tile"><h3><span>SQUAWKY NODE</span><span class="id" id="squawkPort">--</span></h3><div class="v" id="squawkState">--</div><div class="hb" id="hbText">RADIO: no heartbeat yet</div></section>
-  <section class="card c3 tile"><h3><span>SAMPLE RATE</span><span class="id">Hz</span></h3><div class="v" id="hz">--</div></section>
-  <section class="card c3 tile"><h3><span>SESSION MIN / MAX</span><span class="id">cm</span></h3><div class="v" id="minmax">--</div></section>
+  <section class="card c6 tile"><h3><span>SAMPLE RATE</span><span class="id">Hz</span></h3><div class="v" id="hz">--</div></section>
+  <section class="card c6 tile"><h3><span>SESSION MIN / MAX</span><span class="id">cm</span></h3><div class="v" id="minmax">--</div></section>
 
   <!-- Graph -->
   <section class="card c12">
@@ -189,19 +187,20 @@
   <section class="card c12">
     <h3><span>CONTROL</span><span class="id">LINK: USB CABLE → BRIDGE → WEB</span></h3>
     <div class="controls">
-      <button id="btnDemo">Demo mode</button>
-      <button id="btnSurge">Simulate surge</button>
       <button id="btnClear">Clear graph</button>
     </div>
-    <p class="note">Live data comes from the boards over USB, through bridge.py. Start it with <b>python3 bridge.py</b>, then open http://localhost:8765. Demo mode is a fallback for presenting without hardware.</p>
+    <p class="note">Live data comes from the boards over USB, through bridge.py. Start it with <b>python3 bridge.py</b>, then open http://localhost:8765.</p>
   </section>
 </main>
 
 <script>
 // ================= SETTINGS =================
 // Tuned for the tabletop demo, where the water only rises about 1 cm.
-const AMBER_RISE = 0.2;     // cm above baseline = "Rising" (the board alarms at one sensor step, about 0.3-0.4)
-const SMOOTH = 9;           // use the middle of the last 9 readings, like the board does
+const AMBER_RISE = 0.25;    // cm above baseline = "Rising" (orange); the board decides the red alarm
+const SMOOTH = 24;          // trimmed average of the last 24 readings, like board 1 does
+const TRIM = 0.2;           // drop the lowest and highest 20% (splashes, stray echoes)
+const RISING_LOG_GAP_MS = 30000;  // log "RISING" at most once every 30 s
+let lastRisingLog = 0;
 // "Surge" (red) now comes only from the board's own ALARM, so the website
 // and Squawky always agree.
 const WINDOW_SEC = 120;     // seconds of history on the graph
@@ -241,7 +240,10 @@ setInterval(() => {
 
 function setBoard(name, role, state) {
   boards[name] = { ...(boards[name] || {}), role, state, last: state === "LOST" ? boards[name]?.last : Date.now() };
+  // (The sensor/Squawky boxes were removed from the page; the states are
+  // still tracked here for the SYSTEM STATUS card.)
   const el = role === "sensor" ? $("sensorState") : $("squawkState");
+  if (!el) return;
   $(role === "sensor" ? "sensorPort" : "squawkPort").textContent = "USB-" + name;
   el.textContent = state.toUpperCase();
   el.className = "v " + (state === "ok" ? "good" : state === "LOST" || state === "learning" || state === "waiting" ? "warn" : state === "alarm" || state === "fault" ? "bad" : "");
@@ -269,7 +271,9 @@ function handleReading(msg) {
   const raw = baseline - msg.distance;      // distance shrinks as water rises
   recent.push(raw); if (recent.length > SMOOTH) recent.shift();
   lastRaw = raw;
-  const rise = [...recent].sort((a, b) => a - b)[Math.floor(recent.length / 2)];
+  const sorted = [...recent].sort((a, b) => a - b);
+  const cut = Math.floor(sorted.length * TRIM), kept = sorted.slice(cut, sorted.length - cut);
+  const rise = kept.reduce((s, v) => s + v, 0) / kept.length;
   points.push({ t: now, rise });
   points = points.filter(p => now - p.t <= WINDOW_SEC * 1000);
   sampleTimes.push(now); sampleTimes = sampleTimes.filter(t => now - t <= 3000);
@@ -288,7 +292,9 @@ function handleReading(msg) {
   $("minmax").textContent = `${minD.toFixed(1)} / ${maxD.toFixed(1)}`;
   $("graphInfo").textContent = points.length + " SAMPLES";
 
-  updateStatus(rise, rate);
+  // Just after (re)calibrating there are only a few readings to average:
+  // don't let that flash orange.
+  updateStatus(recent.length >= 12 ? rise : 0, rate);
   drawChart();
 }
 
@@ -325,7 +331,13 @@ function updateStatus(rise = lastRise, rate = lastRate) {
     }[trouble]
   }[status];
   // Log new events only: not "rising" on the way back down from a surge.
-  if (status !== currentStatus && (status === "surge" || (status === "rising" && currentStatus !== "surge"))) logAlarm(status, status === "surge" ? Math.max(rise, lastRaw) : rise);
+  if (status !== currentStatus) {
+    if (status === "surge") logAlarm(status, Math.max(rise, lastRaw));
+    // Orange can come and go with the river's wobble: don't fill the log with it.
+    else if (status === "rising" && currentStatus !== "surge" && Date.now() - lastRisingLog > RISING_LOG_GAP_MS) {
+      lastRisingLog = Date.now(); logAlarm(status, rise);
+    }
+  }
   currentStatus = status;
 }
 
@@ -345,6 +357,7 @@ function handleLink(msg) {
 
 function showHeartbeat() {
   const el = $("hbText");
+  if (!el) return;  // the Squawky box was removed from the page
   const age = lastHeartbeat ? Math.round((Date.now() - lastHeartbeat) / 1000) : null;
   // Heartbeats arrive every 2 s; more than 6 s means Squawky's USB (or the
   // bridge) has gone quiet, so don't keep saying OK.
@@ -432,30 +445,12 @@ function connectLive() {
   };
   es.onmessage = e => {
     const msg = JSON.parse(e.data);
-    if (msg.type === "reading" && !demoTimer) handleReading(msg);
-    if (msg.type === "link" && !demoTimer) handleLink(msg);
+    if (msg.type === "reading") handleReading(msg);
+    if (msg.type === "link") handleLink(msg);
   };
 }
 connectLive();
 
-// ================= DEMO MODE =================
-let demoTimer = null, demoD = 85.7, surgeLeft = 0;
-$("btnDemo").onclick = () => {
-  if (demoTimer) {
-    // Stop the demo and forget its pretend board, so the real boards take over at once.
-    clearInterval(demoTimer); demoTimer = null; $("btnDemo").textContent = "Demo mode";
-    delete boards.DEMO; points = []; recent = []; baseline = null; surgeLeft = 0;
-    updateStatus(0, 0); drawChart(); return;
-  }
-  $("btnDemo").textContent = "Stop demo"; points = []; baseline = 85.7;
-  demoTimer = setInterval(() => {
-    if (surgeLeft > 0) { demoD -= 0.08 + Math.random() * 0.04; surgeLeft--; }
-    else demoD += (85.7 - demoD) * .05 + (Math.random() - .5) * .3;
-    const state = 85.7 - demoD > 0.7 ? "alarm" : "ok";
-    handleReading({ board: "DEMO", t: Date.now() / 1000, distance: demoD, normal: 85.7, state, raw: `${demoD.toFixed(1)} cm  normal 85.7  ${state}` });
-  }, 250);
-};
-$("btnSurge").onclick = () => { if (!demoTimer) $("btnDemo").click(); surgeLeft = 40; };
 // CALIBRATE: board 1 learns the water level now and starts watching.
 // Pressing it again also switches off an alarm that's still on.
 $("btnCal").onclick = async () => {
@@ -465,7 +460,7 @@ $("btnCal").onclick = async () => {
     const r = await fetch("/calibrate", { method: "POST" });
     if (!r.ok) throw new Error();
     points = []; recent = []; baseline = null; drawChart();
-    note("CALIBRATE sent: keep clear for 3 seconds");
+    note("CALIBRATE sent: keep clear for 5 seconds");
   } catch (e) {
     note("CALIBRATE failed: is board 1 plugged in and the bridge running?");
   }
