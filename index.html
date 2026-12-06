@@ -310,6 +310,9 @@ function updateStatus(rise = lastRise, rate = lastRate) {
   let status = "safe", trouble = null;
   if (anyAlarm) status = "surge";
   else if (linkLost) { status = "lost"; trouble = "LINK LOST"; }
+  // Squawky was plugged in but has gone quiet (USB cable out?): we can't
+  // know if it would sound the alarm, so don't say NOMINAL.
+  else if (Object.values(boards).some(b => b.role === "squawky" && b.state === "LOST")) { status = "lost"; trouble = "SQUAWKY OFFLINE"; }
   else if (live.some(b => b.state === "fault")) { status = "lost"; trouble = "SENSOR FAULT"; }
   else if (sensors.length && !live.length) { status = "lost"; trouble = "NO SENSOR DATA"; }
   else if (live.some(b => b.state === "waiting")) { status = "lost"; trouble = "PRESS CALIBRATE"; }
@@ -324,6 +327,7 @@ function updateStatus(rise = lastRise, rate = lastRate) {
     surge: "ALARM ACTIVE: clear the water now.",
     lost: {
       "LINK LOST": "Squawky can't hear the sensor. Don't treat this as safe.",
+      "SQUAWKY OFFLINE": "No messages from Squawky. Check its USB cable. Don't treat this as safe.",
       "SENSOR FAULT": "The sensor isn't getting echoes. Check its wires and aim.",
       "NO SENSOR DATA": "No readings from the sensor board. Check its USB cable.",
       "CALIBRATING": "Learning the normal water level. Keep clear for a few seconds.",
