@@ -4,7 +4,10 @@
 
 RiverWatch is a flash flood alarm for people swimming in rivers. A sensor upriver warns a very loud horn at the swimming spot before the flood gets there.
 
-<!-- ✍️ Mylo: add a photo of your build here, e.g. ![RiverWatch on the model river](sketches/build.jpg) -->
+| The sensor | The Squawky |
+|---|---|
+| <img src="photos/sensor.jpg" width="280" alt="The RiverWatch sensor: a white waterproof box with the two round eyes of the ultrasonic sensor on the front"> | <img src="photos/squawky.jpg" width="280" alt="The Squawky: a white waterproof box with a black horn on top"> |
+| Goes upriver, above the water. The two holes are the ultrasonic sensor. | Goes at the swimming spot. The horn on top is the alarm. |
 
 ## What we solve
 RiverWatch solves flash floods with no warning for people swimming in rivers around Uvita.
@@ -74,7 +77,7 @@ No boards? Open `index.html` and press **Demo mode**.
 ---
 
 ### ✅ Checklist before code freeze (Thu 10 Dec, 8 pm)
-- [ ] Photo of the build in the README
+- [x] Photo of the build in the README
 - [ ] `presentation/final.pdf` is in the repo
 - [ ] No passwords, keys, phone numbers, emails or faces anywhere in the repo
 - [ ] Final submission form sent
