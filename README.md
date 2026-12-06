@@ -19,7 +19,7 @@ Cal and Augustina had seconds. I built RiverWatch to give people minutes.
 ## How we built it
 Before this project, I had never built anything physical. But I'd spent a lot of time vibe coding, so I got on my computer and started talking to Claude about my ideas.
 
-- **Tools:** two ESP32 boards, an HC-SR04 ultrasonic sensor, a loud buzzer horn, Arduino (arduino-cli), Python, Claude, GitHub.
+- **Tools:** two ESP32 boards (an ESP32 for the sensor, an ESP32-C3 for the Squawky), an HC-SR04 ultrasonic sensor, a loud buzzer horn, Arduino (arduino-cli), Python, Claude, GitHub.
 - **What we gave the AI:** my PRD, TRD and PROMPT (in this repo), and then my ideas one part at a time: the sensor, the radio, the alarm and the website.
 - **One thing the AI got wrong:** once the AI screwed up the code, so I had to spend an hour getting another chat to comb through it. It also kept getting answers wrong and not understanding me. That was quite funny, but really irritating.
 
@@ -30,7 +30,7 @@ I designed RiverWatch by answering five questions.
 
 - **Where?** Upriver, because distance buys warning time.
 - **How?** An ultrasonic sensor on an ESP32, mounted above the water. It times each echo to measure the level, so it never touches the water, rocks or logs a flood carries.
-- **When?** Only on a real surge. It calibrates a baseline for the river's normal level, and raises the alarm when the water rises above it. It must see the rise several times in a row, so one splash can't set it off. The river version (saved for later) uses two sensors and also checks how fast the water is rising.
+- **When?** Only on a real surge. It calibrates a baseline for the river's normal level, and raises the alarm when the water rises above it. The water must stay up for about a second (18 readings in a row), so one splash can't set it off, and a slower 8-second check catches gentle rises. The river version (saved for later) uses two sensors and also checks how fast the water is rising.
 - **How does the warning travel?** Over its own network, board to board (ESP-NOW), with no Wi-Fi and no phone signal. It should reach hundreds of metres, and relay nodes could carry it further.
 - **Who hears it?** The swimmers, through the **Squawky**, a very loud horn right at the swimming spot. What do all alarms do? Make loads of noise!
 
