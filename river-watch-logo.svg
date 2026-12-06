@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" role="img" aria-labelledby="rwTitle rwDesc">
+  <title id="rwTitle">River Watch logo</title>
+  <desc id="rwDesc">An all-seeing eye formed by flowing river waves.</desc>
+  <defs>
+    <linearGradient id="rwGrad" x1="6" y1="8" x2="58" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8fc2ff"/>
+      <stop offset=".5" stop-color="#8b7dff"/>
+      <stop offset="1" stop-color="#3ddc97"/>
+    </linearGradient>
+  </defs>
+  <path d="M4 32C12.5 18.5 22 12 32 12s19.5 6.5 28 20c-8.5 13.5-18 20-28 20S12.5 45.5 4 32Z" fill="none" stroke="url(#rwGrad)" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M10 35c4.5 0 4.5-4.5 9-4.5s4.5 4.5 9 4.5 4.5-4.5 9-4.5 4.5 4.5 9 4.5 4.5-4.5 8-4.5" fill="none" stroke="url(#rwGrad)" stroke-width="2.2" stroke-linecap="round" opacity=".95"/>
+  <path d="M10 27c4.5 0 4.5 4.5 9 4.5s4.5-4.5 9-4.5 4.5 4.5 9 4.5 4.5-4.5 9-4.5 4.5 4.5 8 4.5" fill="none" stroke="url(#rwGrad)" stroke-width="2.2" stroke-linecap="round" opacity=".45"/>
+  <circle cx="32" cy="32" r="4.6" fill="url(#rwGrad)"/>
+  <circle cx="32" cy="32" r="9" fill="none" stroke="url(#rwGrad)" stroke-width="1.2" opacity=".55"/>
+</svg>
