@@ -45,12 +45,12 @@ I designed RiverWatch by answering five questions.
 | `hardware/receiver/` | The Squawky (board 2): listens to the sensor and plays the siren |
 | `hardware/detector-river/` | The river version of the detector, with two sensors (saved for later, not for the demo) |
 | `hardware/sensor-test/` · `hardware/buzzer-test/` | Small tests I used to check the sensor and the buzzer worked |
-| `index.html` | The website: live readings, the alarm, the CALIBRATE button and a demo mode |
+| `index.html` | The website: live readings, the alarm and the CALIBRATE button |
 | `bridge.py` · `start-riverwatch.sh` | Reads the boards over the USB cable and sends the readings to the website |
-| `presentation/` | My Demo Day slides: `final.pdf`, made from `slides.html` |
+| `presentation/` | My Demo Day slides (`slides.html`, and `final.pdf` made from it) and `riverwatch-eye.mp4`, the logo closing its eye |
 | `PRD.md` · `TRD.md` · `PROMPT.md` | What I'm building, how I'm building it, and my first prompt for the AI |
 
-**Where it lives:** the hardware sits on the model river. The website is at the live link below (demo mode), or on my laptop with the boards plugged in (live mode).
+**Where it lives:** the hardware sits on the model river. The website runs on my laptop with the boards plugged in.
 
 ## What we learned and next steps
 - **Who tried it and what we changed:** I tried it, and my dad tried it with me using the demo. My brother and sister tried it, and so did my mentor. I changed the code a bit after.
@@ -59,9 +59,9 @@ I designed RiverWatch by answering five questions.
 - **What's next:** proper batteries with built-in solar power. Wi-Fi to stream real river data to the website, so people can check conditions at local bathing spots. Fully weatherproof cases, so it survives the floods it warns about. Flashing lights for people who can't hear the alarm.
 
 ## Try it
-**Live link:** https://myloc15.github.io/river-watch/ (press **Demo mode**, then **Simulate surge**)
+**Live link:** https://myloc15.github.io/river-watch/ (shows live readings only when the boards and bridge are running on the same computer)
 
-**Slides:** [presentation/final.pdf](presentation/final.pdf)
+**Slides:** [presentation/final.pdf](presentation/final.pdf) · present them live at https://myloc15.github.io/river-watch/presentation/slides.html (arrow keys to move, F for full screen)
 
 **How to run it on your computer:**
 1. Download this repo.
@@ -74,8 +74,6 @@ I designed RiverWatch by answering five questions.
 4. Start the bridge: `python3 bridge.py`
 5. Open http://localhost:8765 and press **CALIBRATE**.
 6. Raise the water under the sensor and the Squawky goes off.
-
-No boards? Use the live link and press **Demo mode**.
 
 ---
 
