@@ -1,6 +1,6 @@
 // Riverwatch detector (board 1).
-// Learns the normal water level at switch-on, then tells the receiver
-// (board 2) by radio when the water rises above it. Uses ESP-NOW: the ESP32's built-in Wi-Fi radio
+// Waits for CALIBRATE on the website, learns the water level then, and
+// tells the receiver (board 2) by radio when the water rises above it. Uses ESP-NOW: the ESP32's built-in Wi-Fi radio
 // talking straight to another ESP32, no router needed.
 //
 // Wiring is the same as hardware/sensor-test:
@@ -27,9 +27,8 @@ const float RISE_CM = 2.54;
 // higher than that, however slowly it got there. The sensor sees in steps
 // of about 0.4 cm, so 0.3 means "one step higher" (a few millimetres).
 // (Up to ABOVE_MAX_CM if the readings wobble when you calibrate.)
-// The "rising fast" two-check rule is only in hardware/detector-river.
 const float ABOVE_CM = 0.3;
-const float ABOVE_MAX_CM = 0.8;          // if readings are a bit wobbly
+const float ABOVE_MAX_CM = 1.0;          // if the river wobbles a lot
 
 // Once the alarm goes off it stays on until you press CALIBRATE again.
 const bool LATCH_ALARM = true;
@@ -47,15 +46,17 @@ const unsigned long HEARTBEAT_MS = 2000;
 // hear the previous ping's echo.
 const int READ_EVERY_MS = 60;
 
-// LEARNING: at switch-on we take this many readings (about 3 s). If they
-// are steady, their middle value becomes the normal level.
-const int LEARN_READINGS = 45;
-// The demo needs steady readings to notice a small rise. If they wobble more
-// than this, it keeps learning (website: CALIBRATING, Squawky beeps after
-// 20 s) instead of quietly needing a bigger rise.
-const float LEARN_STEADY_CM = 1.2;
+// CALIBRATING: after CALIBRATE we take this many readings (about 5 s).
+// Their trimmed average (see levelOf) becomes the normal level, and how much
+// the river wobbles by itself during those 5 s sets how big a rise counts.
+const int LEARN_READINGS = 75;
+const int LEARN_BLOCKS = 5;             // 5 one-second pieces, to measure the wobble
+// If the readings are all over the place (a hand, something in the way),
+// it keeps calibrating instead of learning a wrong level.
+const float LEARN_STEADY_CM = 4.0;
 
-// AFTERWARDS: if the water stays lower than normal for a while, normal
+// AFTERWARDS (only if FOLLOW_WATER_DOWN is true; it is off for the demo):
+// if the water stays lower than normal for a while, normal
 // slowly follows it down. It never follows the water UP on its own, or a
 // slow flood could be learned as "normal" and never sound the alarm.
 // The sensor's readings jump in steps of about 0.4 cm and slowly wander up
@@ -71,11 +72,12 @@ const unsigned long RELEARN_LATE_MS = 60000;
 const int FOLLOW_DOWN_READINGS = 30;     // must stay lower for about 2 s
 const float FOLLOW_STEP_CM = 0.02;       // then move about 0.3 cm a second, right down to the water
 
-// The sensor sometimes gives one bad number, so we ping again right away.
-// Every check must also look risen, at about the same distance.
-const int CHECK_PINGS = 2;
-const int CHECK_GAP_MS = 25;
-const float CHECK_AGREE_CM = 15.0;
+// BIG JUMP (a hand, a big pour): this many readings in a row (about 0.25 s)
+// must all be at least riseCm higher AND agree with each other (within
+// JUMP_AGREE_CM). Splash readings from a drip are scattered; a hand or a
+// real pour gives the same distance every time.
+const int JUMP_READINGS = 4;
+const float JUMP_AGREE_CM = 1.5;
 
 // Closer than this the sensor can't be trusted: water may be touching it.
 const float TOO_CLOSE_CM = 8.0;
@@ -87,13 +89,30 @@ const int FAULT_READINGS = 20;
 // may be touching the sensor. A single one now and then is just the sensor.
 const int MISSED_HOLD = 5;
 
-const int HISTORY = 9;
-// The small-rise check must pass this many readings in a row (about 0.5 s),
-// so random sensor wobble or ripples can't set it off by chance.
-const int ABOVE_READINGS = 8;
+// HOW A SMALL RISE IS RECOGNISED (and told apart from a drip or a ripple):
+// 1. The water level is the trimmed average of the last HISTORY readings
+//    (about 1.6 s): sort them, drop the lowest and highest TRIM share (drip
+//    splashes, stray echoes), and average the rest. Gentle up-and-down of
+//    the flow averages out, but a real rise moves every reading.
+// 2. The rise must stay above the alarm line for ABOVE_READINGS readings in
+//    a row (about 1.2 s). A drip's ripple dies away quicker than that.
+// 3. The alarm line is ABOVE_CM (3 mm) plus WOBBLE_MARGIN times how much the
+//    level wobbled by itself while calibrating, but never above ABOVE_MAX_CM.
+// 4. A second, slower check averages the last SLOW_HISTORY readings (about
+//    8 s). The river's own up-and-down cancels out over 8 s, but a real rise
+//    doesn't, so this check can use a lower line (SLOW_MARGIN) and catches
+//    slow fills and small pours on a wobbly river.
+const int HISTORY = 24;
+const float TRIM = 0.2;
+const int ABOVE_READINGS = 18;
+const float WOBBLE_MARGIN = 1.0;
+const int SLOW_HISTORY = 120;
+const float SLOW_MARGIN = 0.5;
+const int SLOW_ABOVE_READINGS = 30;
 
 // Board 2's MAC address: messages go only to that board.
-uint8_t RECEIVER_MAC[] = {0xD4, 0xE9, 0xF4, 0x04, 0x5C, 0xE8};
+// (The old classic-ESP32 board 2 was D4:E9:F4:04:5C:E8; it broke on 2026-12-06.)
+uint8_t RECEIVER_MAC[] = {0x44, 0x7B, 0x30, 0x88, 0x20, 0x98};  // ESP32-C3 board 2
 
 const float CM_PER_US = 0.0343 / 2.0;
 const unsigned long ECHO_TIMEOUT_US = 30000;
@@ -121,8 +140,9 @@ float normalCm = -1;  // learned distance to the normal water level
 float learn[LEARN_READINGS];
 int learnCount = 0;
 int lowerInARow = 0;
+int risenInARow = 0;
+float lastRisenCm = -1;
 bool following = false;  // normal is moving down to a lower water level
-int learnTries = 0;
 float riseCm = RISE_CM;        // these two grow if the water is choppy
 float aboveCm = ABOVE_CM;
 unsigned long learnedMs = 0;
@@ -133,11 +153,18 @@ int backToNormal = 0;
 int aboveInARow = 0;
 Preferences saved;
 float history[HISTORY];
+float slowHistory[SLOW_HISTORY];
+int slowCount = 0;
+int slowAboveInARow = 0;
+float slowAboveCm = ABOVE_CM;
 int historyCount = 0;
 
 void forgetRecent() {
   historyCount = 0;
+  risenInARow = 0;
   aboveInARow = 0;
+  slowCount = 0;
+  slowAboveInARow = 0;
 }
 
 void sortFloats(float *s, int n) {
@@ -148,13 +175,30 @@ void sortFloats(float *s, int n) {
   }
 }
 
-// The middle value of the recent readings. Unlike an average, one or two
-// crazy numbers can't move it.
-float recentMiddle() {
+// Trimmed average: sort, drop the lowest and highest TRIM share, average
+// the rest. Odd numbers (splashes, stray echoes) can't move it, but unlike a
+// plain middle value it doesn't jump between the sensor's 0.4 cm steps.
+// (Sorts the array it is given.)
+float levelOf(float *s, int n) {
+  sortFloats(s, n);
+  int drop = (int)(n * TRIM);
+  float sum = 0;
+  for (int i = drop; i < n - drop; i++) sum += s[i];
+  return sum / (n - 2 * drop);
+}
+
+// The water level over the last 8 s or so.
+float slowLevel() {
+  static float s[SLOW_HISTORY];
+  memcpy(s, slowHistory, sizeof(s));
+  return levelOf(s, SLOW_HISTORY);
+}
+
+// The water level now, from the last HISTORY readings.
+float recentLevel() {
   float s[HISTORY];
   memcpy(s, history, sizeof(s));
-  sortFloats(s, HISTORY);
-  return s[HISTORY / 2];
+  return levelOf(s, HISTORY);
 }
 
 float readDistanceCm() {
@@ -172,19 +216,21 @@ void saveNormal() {
   saved.putFloat("normal", normalCm);
   saved.putFloat("rise", riseCm);
   saved.putFloat("demo", aboveCm);
+  saved.putFloat("slow", slowAboveCm);
 }
 
-void setNormal(float cm, float spread) {
+void setNormal(float cm, float spread, float wobble) {
   normalCm = cm;
   riseCm = max(RISE_CM, spread * 2.0f);
-  aboveCm = min(max(ABOVE_CM, spread), ABOVE_MAX_CM);  // never more than ABOVE_MAX_CM
+  aboveCm = min(ABOVE_CM + WOBBLE_MARGIN * wobble, ABOVE_MAX_CM);
+  slowAboveCm = min(ABOVE_CM + SLOW_MARGIN * wobble, ABOVE_MAX_CM);
   learnedMs = millis();
   forgetRecent();
   lowerInARow = 0;
   following = false;
   bigDropMs = 0;
   saveNormal();
-  Serial.printf("Normal level learned: %.1f cm (alarm at %.1f cm rise)\n", normalCm, aboveCm);
+  Serial.printf("Normal level learned: %.1f cm (river wobbles %.1f cm, alarm at %.1f cm rise)\n", normalCm, wobble, aboveCm);
 }
 
 // Collect readings until we have a steady set, then set the normal level.
@@ -194,15 +240,25 @@ void learnNormal(float cm) {
   learn[learnCount++] = cm;
   if (learnCount < LEARN_READINGS) return;
   learnCount = 0;
-  sortFloats(learn, LEARN_READINGS);
-  // Ignore the lowest and highest few; the rest must agree.
+  // How much the level wobbles by itself: the level of each one-second
+  // piece, highest minus lowest.
+  const int per = LEARN_READINGS / LEARN_BLOCKS;
+  float lo = 1e9, hi = -1e9;
+  for (int b = 0; b < LEARN_BLOCKS; b++) {
+    float piece[per];
+    memcpy(piece, learn + b * per, sizeof(piece));
+    float lv = levelOf(piece, per);
+    lo = min(lo, lv);
+    hi = max(hi, lv);
+  }
+  float level = levelOf(learn, LEARN_READINGS);  // sorts learn
+  // Ignore the lowest and highest few; the rest must roughly agree.
   float spread = learn[LEARN_READINGS * 5 / 6] - learn[LEARN_READINGS / 6];
-  learnTries++;
   if (spread > LEARN_STEADY_CM) {
     Serial.printf("Not steady (readings wobble %.1f cm), learning again\n", spread);
     return;
   }
-  setNormal(learn[LEARN_READINGS / 2], spread);
+  setNormal(level, spread, hi - lo);
 }
 
 void saveAlarm(bool on) {
@@ -215,7 +271,6 @@ void startCalibrating() {
   waiting = false;
   normalCm = -1;
   learnCount = 0;
-  learnTries = 0;
   holding = false;
   nearSinceMs = 0;
   underwater = false;
@@ -225,7 +280,7 @@ void startCalibrating() {
   bigDropMs = 0;
   forgetRecent();
   saveAlarm(false);
-  Serial.println("Calibrating: keep clear for 3 seconds");
+  Serial.println("Calibrating: keep clear for 5 seconds");
 }
 
 // The website sends "CAL" (and a new line) down the USB cable.
@@ -255,15 +310,16 @@ void setup() {
   Serial.println();
   Serial.println("Riverwatch detector starting");
 
-  // Switching on or pressing EN learns a new level. If the board crashed or
-  // its battery dipped, carry on with the old one: learning now could
-  // mistake flood water for normal.
+  // Switching on or pressing EN waits for CALIBRATE. If the board crashed or
+  // its battery dipped, carry on with the old level (and alarm): learning
+  // again now could mistake flood water for normal.
   saved.begin("riverwatch");
   esp_reset_reason_t why = esp_reset_reason();
   if (why != ESP_RST_POWERON && why != ESP_RST_EXT) {
     normalCm = saved.getFloat("normal", -1);
     riseCm = saved.getFloat("rise", RISE_CM);
     aboveCm = min(saved.getFloat("demo", ABOVE_CM), ABOVE_MAX_CM);
+    slowAboveCm = min(saved.getFloat("slow", aboveCm), ABOVE_MAX_CM);
     if (normalCm > 0) {
       waiting = false;
       holding = saved.getFloat("alarm", 0) > 0;  // an alarm stays on
@@ -291,16 +347,15 @@ void loop() {
 
   if (!waiting && normalCm < 0) learnNormal(cm);
 
-  // FAST CHECK: a big jump (1 inch) in one reading goes off straight away.
-  bool trigger = isRisen(cm);
-  if (trigger) {
-    // Double-check, so one bad reading can't start the siren.
-    for (int i = 0; i < CHECK_PINGS && trigger; i++) {
-      delay(CHECK_GAP_MS);
-      float check = readDistanceCm();
-      trigger = isRisen(check) && fabsf(check - cm) <= CHECK_AGREE_CM;
-    }
+  // BIG JUMP: an inch higher on JUMP_READINGS readings in a row that agree
+  // with each other goes off straight away. (Missing echoes don't count.)
+  if (cm > 0) {
+    if (!isRisen(cm)) risenInARow = 0;
+    else if (risenInARow > 0 && fabsf(cm - lastRisenCm) > JUMP_AGREE_CM) risenInARow = 1;  // start again from this one
+    else risenInARow++;
+    if (risenInARow > 0) lastRisenCm = cm;
   }
+  bool trigger = risenInARow >= JUMP_READINGS;
 
   // Water touching the sensor can make it read far away. A jump from very
   // close to far beyond normal isn't believable, so stay in alarm until we
@@ -318,12 +373,17 @@ void loop() {
     history[historyCount % HISTORY] = cm;
     historyCount++;
     if (historyCount >= HISTORY * 1000) historyCount = HISTORY;
-    // SMALL-RISE CHECK: the middle of the last 9 readings, so a single
-    // wobble doesn't count.
-    bool above = historyCount >= HISTORY && normalCm - recentMiddle() >= aboveCm;
+    // SMALL-RISE CHECK (see "HOW A SMALL RISE IS RECOGNISED" above).
+    bool above = historyCount >= HISTORY && normalCm - recentLevel() >= aboveCm;
     aboveInARow = above ? aboveInARow + 1 : 0;
     if (aboveInARow >= ABOVE_READINGS) trigger = true;
-    float middle = historyCount >= HISTORY ? recentMiddle() : normalCm;
+    slowHistory[slowCount % SLOW_HISTORY] = cm;
+    slowCount++;
+    if (slowCount >= SLOW_HISTORY * 1000) slowCount = SLOW_HISTORY;
+    bool slowAbove = slowCount >= SLOW_HISTORY && normalCm - slowLevel() >= slowAboveCm;
+    slowAboveInARow = slowAbove ? slowAboveInARow + 1 : 0;
+    if (slowAboveInARow >= SLOW_ABOVE_READINGS) trigger = true;
+    float middle = historyCount >= HISTORY ? recentLevel() : normalCm;
     float drop = middle - normalCm;
     bool calm = !holding && !underwater;
     bool lower = calm && drop > FOLLOW_DOWN_CM && drop < BIG_DROP_CM;
@@ -348,7 +408,6 @@ void loop() {
                (millis() - learnedMs < SETTLE_MS ? RELEARN_EARLY_MS : RELEARN_LATE_MS)) {
       normalCm = -1;  // learn again
       learnCount = 0;
-      learnTries = 0;
       bigDropMs = 0;
     }
   }
@@ -365,7 +424,7 @@ void loop() {
     // missing echoes in a row, or "underwater", keep the alarm on, because
     // the water may have reached the sensor. (One odd missing echo doesn't.)
     bool nearNormal = missedInARow < MISSED_HOLD && !underwater && normalCm > 0 && historyCount >= HISTORY &&
-                      normalCm - recentMiddle() < aboveCm / 2;
+                      normalCm - recentLevel() < aboveCm / 2;
     if (!nearNormal) {
       nearSinceMs = 0;
     } else if (nearSinceMs == 0) {

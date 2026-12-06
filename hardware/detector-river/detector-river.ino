@@ -10,7 +10,7 @@
 #include <esp_now.h>
 #include <Preferences.h>
 
-const uint8_t MESSAGE_VERSION = 3;
+const uint8_t MESSAGE_VERSION = 4;
 
 const int TRIG_PINS[2] = {5, 22};
 const int ECHO_PINS[2] = {18, 23};
@@ -41,7 +41,7 @@ const int RELEARN_READINGS = 450;      // ~60 s
 const float TOO_CLOSE_CM = 8.0;        // water may be touching the sensor
 const float FAR_JUMP_CM = 20.0;
 
-uint8_t RECEIVER_MAC[] = {0xD4, 0xE9, 0xF4, 0x04, 0x5C, 0xE8};
+uint8_t RECEIVER_MAC[] = {0x44, 0x7B, 0x30, 0x88, 0x20, 0x98};  // ESP32-C3 board 2
 const float CM_PER_US = 0.0343 / 2.0;
 const unsigned long ECHO_TIMEOUT_US = 30000;  // about 5 m
 
@@ -54,8 +54,9 @@ struct Message {
   uint8_t version;  // must be MESSAGE_VERSION, so mixed-up code is ignored
   bool learning;
   bool heartbeat;
+  bool waiting;     // always false here: this version learns at switch-on
 };
-Message msg = {0, -1, false, false, MESSAGE_VERSION, true, false};
+Message msg = {0, -1, false, false, MESSAGE_VERSION, true, false, false};
 
 struct Sensor {
   float normal = -1;

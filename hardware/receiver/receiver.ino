@@ -2,7 +2,8 @@
 // Listens for messages from the detector (board 1) over ESP-NOW and
 // plays a siren on the passive buzzer while the detector says "alarm".
 //
-// Wiring: buzzer + -> 100 ohm -> GPIO 25, buzzer - -> GPIO 26.
+// Wiring (classic ESP32): buzzer + -> 100 ohm -> GPIO 25, buzzer - -> GPIO 26.
+// Wiring (ESP32-C3):      buzzer + -> 100 ohm -> GPIO 4,  buzzer - -> GPIO 3.
 // (Buzzer - on GND also works, just quieter.)
 
 #include <WiFi.h>
@@ -15,8 +16,14 @@ const uint8_t MESSAGE_VERSION = 4;
 // When pin A is high, pin B is low, and then they swap. The buzzer sees
 // the voltage flip from +3.3V to -3.3V, twice the swing it got before,
 // which makes it about 4x as powerful.
+#if CONFIG_IDF_TARGET_ESP32C3
+// The ESP32-C3 has no GPIO 25/26.
+const int BUZZER_PIN_A = 4;
+const int BUZZER_PIN_B = 3;
+#else
 const int BUZZER_PIN_A = 25;
 const int BUZZER_PIN_B = 26;
+#endif
 const int BUZZER_CHANNEL = 0;  // both pins share one PWM channel
 
 // Passive buzzers are loudest around 2-4 kHz (their "resonant" pitch).
@@ -36,7 +43,11 @@ const unsigned long OFFLINE_AFTER_MS = 6000;
 // RANGE TEST: press the BOOT button to switch it on or off. While it's on,
 // Squawky gives a short beep every time a heartbeat arrives (every 2 s), so
 // you can walk the boards apart: when the beeps stop, you're out of range.
+#if CONFIG_IDF_TARGET_ESP32C3
+const int BOOT_BUTTON_PIN = 9;  // the C3's BOOT button
+#else
 const int BOOT_BUTTON_PIN = 0;
+#endif
 
 // Must match the detector's Message exactly.
 struct Message {

@@ -3,10 +3,14 @@
 // on and off at the pitch we want. tone() does that for us.
 //
 // Wiring (see hardware/buzzer-test/README.md):
-//   buzzer +  -> 100 ohm resistor -> ESP32 GPIO 25
+//   buzzer +  -> 100 ohm resistor -> GPIO 4 on the ESP32-C3 (GPIO 25 on a classic ESP32)
 //   buzzer -  -> ESP32 GND
 
+#if CONFIG_IDF_TARGET_ESP32C3
+const int BUZZER_PIN = 4;   // board 2 is now an ESP32-C3
+#else
 const int BUZZER_PIN = 25;
+#endif
 
 void setup() {
   Serial.begin(115200);

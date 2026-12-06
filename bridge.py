@@ -62,7 +62,9 @@ def send_to_boards(text):
 
 
 def read_board(path):
-    name = path.rsplit("-", 1)[-1]  # e.g. "120"
+    # e.g. "120" from /dev/cu.usbserial-120, "1101" from /dev/cu.usbmodem1101
+    m = re.search(r"(\d+)$", path)
+    name = m.group(1) if m else os.path.basename(path)
     while True:
         fd = None
         try:
