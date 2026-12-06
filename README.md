@@ -47,6 +47,7 @@ I designed RiverWatch by answering five questions.
 | `hardware/sensor-test/` · `hardware/buzzer-test/` | Small tests I used to check the sensor and the buzzer worked |
 | `index.html` | The website: live readings, the alarm, the CALIBRATE button and a demo mode |
 | `bridge.py` · `start-riverwatch.sh` | Reads the boards over the USB cable and sends the readings to the website |
+| `presentation/` | My Demo Day slides: `final.pdf`, made from `slides.html` |
 | `PRD.md` · `TRD.md` · `PROMPT.md` | What I'm building, how I'm building it, and my first prompt for the AI |
 
 **Where it lives:** the hardware sits on the model river. The website is at the live link below (demo mode), or on my laptop with the boards plugged in (live mode).
@@ -59,6 +60,8 @@ I designed RiverWatch by answering five questions.
 
 ## Try it
 **Live link:** https://myloc15.github.io/river-watch/ (press **Demo mode**, then **Simulate surge**)
+
+**Slides:** [presentation/final.pdf](presentation/final.pdf)
 
 **How to run it on your computer:**
 1. Download this repo.
@@ -78,6 +81,6 @@ No boards? Use the live link and press **Demo mode**.
 
 ### ✅ Checklist before code freeze (Thu 10 Dec, 8 pm)
 - [x] Photo of the build in the README
-- [ ] `presentation/final.pdf` is in the repo
+- [x] `presentation/final.pdf` is in the repo
 - [x] No passwords, keys, phone numbers, emails or faces anywhere in the repo
 - [ ] Final submission form sent

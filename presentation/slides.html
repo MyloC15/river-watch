@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RiverWatch · Demo Day slides</title>
+<!--
+  RiverWatch Demo Day slides. Each <section> is one 1280 x 720 slide.
+  Open this file to see them all; presentation/final.pdf is made from it.
+  Add ?s=3 to the address to show only slide 3 (used to make the PDF).
+-->
+<style>
+  :root {
+    --bg: #05080f; --panel: #0a1120; --line: #1b2a44; --text: #e4ecff;
+    --muted: #8193b8; --cyan: #5ee7ff; --violet: #8b7dff; --green: #3ddc97;
+    --amber: #ffb547; --red: #ff4d5e; --blue: #8fc2ff;
+    --grad: linear-gradient(100deg, #8fc2ff, #8b7dff 50%, #3ddc97);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000; }
+  body { font-family: "Avenir Next", -apple-system, sans-serif; color: var(--text); }
+  section {
+    width: 1280px; height: 720px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(900px 500px at 85% -10%, #1a1f4a55, transparent 70%),
+      radial-gradient(700px 400px at -10% 110%, #0f3a3a55, transparent 70%),
+      linear-gradient(#ffffff05 1px, transparent 1px) 0 0 / 40px 40px,
+      linear-gradient(90deg, #ffffff05 1px, transparent 1px) 0 0 / 40px 40px,
+      var(--bg);
+    padding: 70px 90px; margin: 0 auto 24px;
+    page-break-after: always;
+  }
+  body.one section { display: none; margin: 0; }
+  body.one section.show { display: block; }
+  .foot {
+    position: absolute; left: 90px; right: 90px; bottom: 34px;
+    display: flex; justify-content: space-between; align-items: center;
+    font: 500 15px/1 "SF Mono", Menlo, monospace; letter-spacing: 2px; color: #4d5f84; text-transform: uppercase;
+  }
+  .foot img { width: 30px; vertical-align: middle; margin-right: 10px; }
+  .kicker { font: 600 16px/1 "SF Mono", Menlo, monospace; letter-spacing: 4px; text-transform: uppercase; color: var(--cyan); margin-bottom: 22px; }
+  h1 { font-size: 64px; font-weight: 700; line-height: 1.08; letter-spacing: -1px; }
+  h2 { font-size: 52px; font-weight: 700; line-height: 1.1; letter-spacing: -0.5px; margin-bottom: 34px; }
+  .g { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  p.big { font-size: 30px; line-height: 1.45; color: #cdd8f3; max-width: 1000px; }
+  p.big + p.big { margin-top: 22px; }
+  ul.pts { list-style: none; }
+  ul.pts li { font-size: 27px; line-height: 1.35; color: #cdd8f3; padding-left: 38px; position: relative; margin-bottom: 18px; }
+  ul.pts li::before { content: ""; position: absolute; left: 0; top: 13px; width: 16px; height: 16px; border-radius: 50%; background: var(--grad); }
+  ul.pts li b { color: var(--text); }
+  .card { background: #0a1120d9; border: 1px solid var(--line); border-radius: 18px; padding: 28px 30px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+  .photo { border-radius: 18px; border: 1px solid var(--line); object-fit: cover; box-shadow: 0 20px 60px #0008; }
+  .tag { display: inline-block; font: 700 15px/1 "SF Mono", Menlo, monospace; letter-spacing: 2px; padding: 8px 12px; border-radius: 8px; }
+
+  /* 1 · title */
+  .title { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-bottom: 110px; }
+  .title img.logo { width: 220px; margin-bottom: 26px; filter: drop-shadow(0 0 40px #8b7dff55); }
+  .title h1 { font-size: 112px; font-weight: 300; letter-spacing: 10px; }
+  .title h1 b { font-weight: 700; }
+  .title .sub { font-size: 34px; color: #cdd8f3; margin-top: 18px; }
+  .title .who { font: 500 20px/1 "SF Mono", Menlo, monospace; letter-spacing: 3px; color: var(--muted); margin-top: 44px; text-transform: uppercase; }
+
+  /* story */
+  .quote { font-size: 46px; line-height: 1.3; font-weight: 600; max-width: 1060px; }
+  .quote .q { color: var(--red); }
+
+  /* system diagram */
+  .flow { display: grid; grid-template-columns: 1fr 70px 1fr 70px 1fr; align-items: center; margin-top: 10px; }
+  .node { text-align: center; padding: 30px 20px; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+  .node .num { font: 700 18px/1 "SF Mono", Menlo, monospace; color: var(--cyan); letter-spacing: 3px; margin-bottom: 18px; }
+  .node h3 { font-size: 34px; margin-bottom: 8px; }
+  .node .where { font: 500 16px/1.2 "SF Mono", Menlo, monospace; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 18px; }
+  .node p { font-size: 22px; line-height: 1.4; color: #cdd8f3; }
+  .arrow { text-align: center; font-size: 46px; color: var(--violet); }
+  .web-strip { margin-top: 26px; text-align: center; font-size: 22px; color: var(--muted); }
+  .web-strip b { color: var(--text); }
+
+  /* photo slides */
+  .ph-tall { width: 400px; height: 560px; }
+
+  /* website */
+  .site { width: 100%; height: 232px; object-fit: cover; object-position: top; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 20px 60px #000a; }
+
+  /* demo */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 10px; }
+  .step .n { font-size: 70px; font-weight: 700; line-height: 1; margin-bottom: 14px; }
+  .step h3 { font-size: 30px; margin-bottom: 12px; }
+  .step p { font-size: 22px; line-height: 1.4; color: #cdd8f3; }
+
+  /* testers */
+  .people { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0 34px; }
+  .people span { font-size: 26px; padding: 12px 22px; border-radius: 40px; border: 1px solid var(--line); background: #0a1120; }
+
+  /* end */
+  .end { display: flex; flex-direction: column; justify-content: center; padding-bottom: 110px; }
+  .end .line1 { font-size: 58px; font-weight: 600; color: #cdd8f3; }
+  .end .line2 { font-size: 86px; font-weight: 700; margin-top: 12px; }
+  .end .links { margin-top: 56px; font: 500 22px/1.7 "SF Mono", Menlo, monospace; color: var(--muted); }
+  .end .links b { color: var(--cyan); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Title -->
+<section class="title">
+  <img class="logo" src="assets/logo.svg" alt="RiverWatch logo">
+  <h1>River<b>Watch</b></h1>
+  <div class="sub">A flash flood alarm for people swimming in rivers</div>
+  <div class="who">Mylo · Mentor Room 18 · Physical build · Hecho en Osa 2026</div>
+</section>
+
+<!-- 2 · The story -->
+<section>
+  <div class="kicker">Why I built it</div>
+  <div class="quote">Our friends <span class="g">Cal and Augustina</span> were swimming in the bamboo forest river when a <span class="q">flash flood</span> hit.</div>
+  <p class="big" style="margin-top:40px">Cal saw it coming, but only seconds before it reached them, and they were swept downstream.</p>
+  <p class="big">Thankfully, a search party found them relatively unscathed. They were very lucky.</p>
+  <div class="foot"><span><img src="assets/logo.svg" alt="">RiverWatch</span><span>2</span></div>
+</section>
+
+<!-- 3 · The problem -->
+<section>
+  <div class="kicker">The problem</div>
+  <h2>Flash floods come with <span class="g">almost no warning</span></h2>
+  <ul class="pts">
+    <li>The sky above the swimming spot can be clear while it's raining hard upstream.</li>
+    <li>The rivers around Uvita have flooded suddenly many times, and people have died in recent floods.</li>
+    <li>People swimming have no way to know a flood is coming until the water is already rising around them.</li>
+  </ul>
+  <p class="big" style="margin-top:34px; font-size:34px; font-weight:600; color:var(--text)">What if the river could warn people first?</p>
+  <div class="foot"><span><img src="assets/logo.svg" alt="">RiverWatch</span><span>3</span></div>
+</section>
+
+<!-- 4 · How it works -->
+<section>
+  <div class="kicker">How it works</div>
+  <h2>Three parts, <span class="g">no internet needed</span></h2>
+  <div class="flow">
+    <div class="card node">
+      <div class="num">01</div>
+      <h3>Sensor</h3>
+      <div class="where">Upriver</div>
+      <p>Measures the water level from above, about 15 times a second</p>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card node">
+      <div class="num">02</div>
+      <h3>Radio</h3>
+      <div class="where">Board to board</div>
+      <p>Its own network. No Wi-Fi, no phone signal</p>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card node">
+      <div class="num">03</div>
+      <h3>Squawky</h3>
+      <div class="where">At the swimming spot</div>
+      <p>Makes loads of noise so swimmers get out</p>
+    </div>
+  </div>
+  <div class="web-strip">Plus a <b>website</b> that shows the readings live: a window into the system</div>
+  <div class="foot"><span><img src="assets/logo.svg" alt="">RiverWatch</span><span>4</span></div>
+</section>
+
+<!-- 5 · The sensor -->
+<section>
+  <div class="two" style="grid-template-columns: 400px 1fr;">
+    <img class="photo ph-tall" style="object-position: center 15%" src="../photos/sensor.jpg" alt="The RiverWatch sensor in its white box">
+    <div>
+      <div class="kicker">Part 1</div>
+      <h2>The <span class="g">sensor</span></h2>
+      <ul class="pts">
+        <li>An <b>ultrasonic sensor</b> on an ESP32, mounted <b>above</b> the river.</li>
+        <li>It times each echo to measure the water level, so it never touches the water, rocks or logs.</li>
+        <li>It learns the river's <b>normal level</b>, then raises the alarm when the water rises above it.</li>
+        <li>It must see the rise <b>8 times in a row</b>, so one splash can't set it off.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span><img src="assets/logo.svg" alt="">RiverWatch</span><span>5</span></div>
+</section>
+
+<!-- 6 · The radio -->
+<section>
+  <div class="kicker">Part 2</div>
+  <h2>How the warning <span class="g">travels</span></h2>
+  <div class="two" style="align-items:start">
+    <ul class="pts">
+      <li>The two ESP32 boards talk <b>straight to each other</b> by radio (ESP-NOW).</li>
+      <li><b>No Wi-Fi, no phone signal, no internet.</b> Cheap and reliable.</li>
+      <li>It should reach hundreds of metres. <b>Relay nodes</b> could carry it further, for more warning time.</li>
+    </ul>
+    <div class="card">
+      <div class="tag" style="background:#3ddc9722;color:var(--green)">HEARTBEAT</div>
+      <p style="font-size:24px; line-height:1.45; color:#cdd8f3; margin-top:18px">Every 2 seconds the sensor tells the Squawky <b style="color:var(--text)">"I'm alive"</b>.</p>
+      <p style="font-size:24px; line-height:1.45; color:#cdd8f3; margin-top:14px">If that stops, the Squawky beeps and the website shows <b style="color:var(--red)">LINK LOST</b>. A broken sensor never looks safe.</p>
+    </div>
+  </div>
+  <div class="foot"><span><img src="assets/logo.svg" alt="">RiverWatch</span><span>6</span></div>
+</section>
+
+<!-- 7 · The Squawky -->
+<section>
+  <div class="two" style="grid-template-columns: 1fr 400px;">
+    <div>
+      <div class="kicker">Part 3</div>
+      <h2>The <span class="g">Squawky</span></h2>
+      <p class="big" style="font-size:36px; font-weight:600; color:var(--text)">What do all alarms do?<br>Make loads of noise!</p>
+      <ul class="pts" style="margin-top:34px">
+        <li>A loud horn right at the swimming spot.</li>
+        <li>A siren that sweeps up and down, so it stands out over the river.</li>
+        <li>Once it goes off, it <b>stays on</b> until someone resets it.</li>
+      </ul>
+    </div>
+    <img class="photo ph-tall" src="../photos/squawky.jpg" alt="The Squawky with its black horn">
+  </div>
+  <div class="foot"><span><img src="assets/logo.svg" alt="">RiverWatch</span><span>7</span></div>
+</section>
+
+<!-- 8 · The website -->
+<section>
+  <div class="kicker">The website</div>
+  <h2>A <span class="g">window</span> into the system</h2>
+  <img class="site" src="assets/website-alarm.jpg" alt="The RiverWatch website showing SURGE DETECTED">
+  <ul class="pts" style="margin-top:30px; display:flex; gap:50px">
+    <li>Live readings from the sensor</li>
+    <li>CALIBRATE button</li>
+    <li>Demo mode for anyone to try</li>
+  </ul>
+  <div class="foot"><span><img src="assets/logo.svg" alt="">RiverWatch</span><span>8</span></div>
+</section>
+
+<!-- 9 · Demo -->
+<section>
+  <div class="kicker">Live demo</div>
+  <h2>Watch what happens when a <span class="g">surge</span> comes down</h2>
+  <div class="steps">
+    <div class="card step">
+      <div class="n g">1</div>
+      <h3>Calibrate</h3>
+      <p>The sensor learns the normal level of the model river.</p>
+    </div>
+    <div class="card step">
+      <div class="n g">2</div>
+      <h3>Surge</h3>
+      <p>The water rises under the sensor upriver.</p>
+    </div>
+    <div class="card step">
+      <div class="n g">3</div>
+      <h3>Squawk!</h3>
+      <p>The Squawky goes off and the website shows <b style="color:var(--red)">SURGE DETECTED</b>.</p>
+    </div>
+  </div>
+  <div class="foot"><span><img src="assets/logo.svg" alt="">RiverWatch</span><span>9</span></div>
+</section>
+
+<!-- 10 · How I built it -->
+<section>
+  <div class="kicker">How I built it</div>
+  <h2>My first <span class="g">physical</span> build</h2>
+  <div class="two" style="align-items:start">
+    <div>
+      <p class="big" style="font-size:26px">Before this project, I had never built anything physical. But I'd spent a lot of time vibe coding, so I started talking to Claude about my ideas.</p>
+      <ul class="pts" style="margin-top:28px">
+        <li>2 ESP32 boards, an ultrasonic sensor and a horn</li>
+        <li>About <b>$20</b> in parts for each set</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="tag" style="background:#ffb54722;color:var(--amber)">WHAT THE AI GOT WRONG</div>
+      <p style="font-size:24px; line-height:1.45; color:#cdd8f3; margin-top:18px">Once the AI screwed up the code, so I had to spend an hour getting another chat to comb through it.</p>
+      <p style="font-size:24px; line-height:1.45; color:#cdd8f3; margin-top:14px">It also kept getting answers wrong and not understanding me. Quite funny, but really irritating.</p>
+    </div>
+  </div>
+  <div class="foot"><span><img src="assets/logo.svg" alt="">RiverWatch</span><span>10</span></div>
+</section>
+
+<!-- 11 · Testing -->
+<section>
+  <div class="kicker">Testing</div>
+  <h2>Who <span class="g">tried it</span></h2>
+  <div class="people"><span>Me</span><span>My dad</span><span>My brother</span><span>My sister</span><span>My mentor, Matthias</span></div>
+  <p class="big" style="font-size:28px">I changed the code a bit after they tried it.</p>
+  <div class="card" style="margin-top:34px">
+    <div class="tag" style="background:#ff4d5e22;color:var(--red)">STILL TO DO</div>
+    <p style="font-size:24px; line-height:1.45; color:#cdd8f3; margin-top:16px">For this demo the laptop powers the boards, because my battery trials were unreliable. I haven't measured the full radio range or tested it on a real river yet.</p>
+  </div>
+  <div class="foot"><span><img src="assets/logo.svg" alt="">RiverWatch</span><span>11</span></div>
+</section>
+
+<!-- 12 · What's next -->
+<section>
+  <div class="kicker">What's next</div>
+  <h2>If RiverWatch <span class="g">took off</span></h2>
+  <div class="two" style="gap:30px; align-items:stretch">
+    <div class="card"><h3 style="font-size:30px; margin-bottom:10px">☀️ Solar power</h3><p style="font-size:23px; line-height:1.4; color:#cdd8f3">Proper batteries with built-in solar panels.</p></div>
+    <div class="card"><h3 style="font-size:30px; margin-bottom:10px">📡 Live river data</h3><p style="font-size:23px; line-height:1.4; color:#cdd8f3">Wi-Fi to the website, so people can check the river before they go.</p></div>
+    <div class="card"><h3 style="font-size:30px; margin-bottom:10px">☔ Fully weatherproof</h3><p style="font-size:23px; line-height:1.4; color:#cdd8f3">Cases that survive the floods it warns about.</p></div>
+    <div class="card"><h3 style="font-size:30px; margin-bottom:10px">💡 Flashing lights</h3><p style="font-size:23px; line-height:1.4; color:#cdd8f3">For people underwater or who can't hear the alarm.</p></div>
+  </div>
+  <div class="foot"><span><img src="assets/logo.svg" alt="">RiverWatch</span><span>12</span></div>
+</section>
+
+<!-- 13 · End -->
+<section class="end">
+  <div class="line1">Cal and Augustina had seconds.</div>
+  <div class="line2"><span class="g">RiverWatch gives people minutes.</span></div>
+  <div style="font-size:40px; font-weight:600; margin-top:44px; color:var(--text)">Thank you! Any questions?</div>
+  <div class="links" style="margin-top:30px">
+    Try it: <b>myloc15.github.io/river-watch</b><br>
+    Code: <b>github.com/MyloC15/river-watch</b>
+  </div>
+  <div class="foot"><span><img src="assets/logo.svg" alt="">RiverWatch</span><span>13</span></div>
+</section>
+
+<script>
+  // ?s=N shows only slide N, so each slide can be saved as one PDF page.
+  const n = new URLSearchParams(location.search).get("s");
+  if (n) {
+    document.body.classList.add("one");
+    document.querySelectorAll("section")[n - 1].classList.add("show");
+  }
+</script>
+</body>
+</html>
