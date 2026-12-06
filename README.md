@@ -1,6 +1,6 @@
-# RiverWatch · Team ✍️[#] · Pro
+# RiverWatch · Physical build
 
-> **Hecho en Osa 2026** · Track: Built by Hand · Social Impact Tool · Maker: Mylo (@MyloC15) · Mentor: Matthais
+> **Hecho en Osa 2026** · Track: Built by Hand · Social Impact Tool · Maker: Mylo (@MyloC15) · Mentor: Matthias
 
 RiverWatch is a flash flood alarm for people swimming in rivers. A sensor upriver warns a very loud horn at the swimming spot before the flood gets there.
 
@@ -18,7 +18,7 @@ Before this project, I had never built anything physical. But I'd spent a lot of
 
 - **Tools:** two ESP32 boards, an HC-SR04 ultrasonic sensor, a passive buzzer, Arduino (arduino-cli), Python, Claude, GitHub.
 - **What we gave the AI:** my PRD, TRD and PROMPT (in this repo), and then my ideas one part at a time: the sensor, the radio, the alarm and the website.
-- **One thing the AI got wrong:** ✍️ *Mylo, write this one yourself.*
+- **One thing the AI got wrong:** once the AI screwed up the code, so I had to spend an hour getting another chat to comb through it. It also kept getting answers wrong and not understanding me. That was quite funny, but really irritating.
 
 Each set costs around $20 in parts.
 
@@ -49,7 +49,7 @@ I designed RiverWatch by answering five questions.
 **Where it lives:** the hardware sits on the model river. The website is at the live link below (demo mode), or on my laptop with the boards plugged in (live mode).
 
 ## What we learned and next steps
-- **Who tried it and what we changed:** ✍️ *Mylo: who tried it without your help? What confused them, and what did you change?*
+- **Who tried it and what we changed:** I tried it, and my dad tried it with me using the demo. My brother and sister tried it, and so did my mentor. I changed the code a bit after.
 - **What works:** the sensor detects a surge on the model river and the Squawky goes off. The website shows the readings live.
 - **What's still broken:** for the demo, the laptop powers the units, because my battery trials were unreliable. I haven't measured the full radio range or tested it on a real river yet.
 - **What's next:** proper batteries with built-in solar power. Wi-Fi to stream real river data to the website, so people can check conditions at local bathing spots. Weatherproof cases, so it survives the floods it warns about. Flashing lights for people who can't hear the alarm.
@@ -74,7 +74,6 @@ No boards? Open `index.html` and press **Demo mode**.
 ---
 
 ### ✅ Checklist before code freeze (Thu 10 Dec, 8 pm)
-- [ ] ✍️ sections filled in by Mylo
 - [ ] Photo of the build in the README
 - [ ] `presentation/final.pdf` is in the repo
 - [ ] No passwords, keys, phone numbers, emails or faces anywhere in the repo
