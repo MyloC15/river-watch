@@ -1,0 +1,4 @@
+# Defaults for arduino-cli, so `arduino-cli compile` / `upload` need no extra flags.
+# UploadSpeed=115200: this board's CH340 USB chip drops out at the default 921600.
+default_fqbn: esp32:esp32:esp32:UploadSpeed=115200
+default_port: /dev/cu.usbserial-120

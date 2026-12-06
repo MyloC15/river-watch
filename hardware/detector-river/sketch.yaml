@@ -1,0 +1,2 @@
+# SAVED FOR LATER: the real river version. Port left out on purpose.
+default_fqbn: esp32:esp32:esp32:UploadSpeed=115200

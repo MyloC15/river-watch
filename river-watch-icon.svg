@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="rwIconTitle">
+  <title id="rwIconTitle">River Watch app icon</title>
+  <defs>
+    <radialGradient id="rwBg" cx="50%" cy="40%" r="70%">
+      <stop offset="0" stop-color="#12203a"/>
+      <stop offset=".65" stop-color="#0a1220"/>
+      <stop offset="1" stop-color="#050a12"/>
+    </radialGradient>
+    <radialGradient id="rwGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#8b7dff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#8b7dff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rwGrad" x1="6" y1="8" x2="58" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8fc2ff"/>
+      <stop offset=".5" stop-color="#8b7dff"/>
+      <stop offset="1" stop-color="#3ddc97"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#rwBg)"/>
+  <rect x="1" y="1" width="1022" height="1022" rx="223" fill="none" stroke="#7da5e1" stroke-opacity=".18" stroke-width="2"/>
+  <circle cx="512" cy="512" r="390" fill="url(#rwGlow)"/>
+  <circle cx="512" cy="512" r="330" fill="none" stroke="url(#rwGrad)" stroke-opacity=".2" stroke-width="2"/>
+  <circle cx="512" cy="512" r="386" fill="none" stroke="url(#rwGrad)" stroke-opacity=".1" stroke-width="2"/>
+  <g transform="translate(256 256) scale(8)">
+    <path d="M4 32C12.5 18.5 22 12 32 12s19.5 6.5 28 20c-8.5 13.5-18 20-28 20S12.5 45.5 4 32Z" fill="none" stroke="url(#rwGrad)" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M10 35c4.5 0 4.5-4.5 9-4.5s4.5 4.5 9 4.5 4.5-4.5 9-4.5 4.5 4.5 9 4.5 4.5-4.5 8-4.5" fill="none" stroke="url(#rwGrad)" stroke-width="2.2" stroke-linecap="round" opacity=".95"/>
+    <path d="M10 27c4.5 0 4.5 4.5 9 4.5s4.5-4.5 9-4.5 4.5 4.5 9 4.5 4.5-4.5 9-4.5 4.5 4.5 8 4.5" fill="none" stroke="url(#rwGrad)" stroke-width="2.2" stroke-linecap="round" opacity=".45"/>
+    <circle cx="32" cy="32" r="4.6" fill="url(#rwGrad)"/>
+    <circle cx="32" cy="32" r="9" fill="none" stroke="url(#rwGrad)" stroke-width="1.2" opacity=".55"/>
+  </g>
+</svg>
