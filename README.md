@@ -1,4 +1,4 @@
-# RiverWatch · Physical build
+# RiverWatch · Team 18 · Physical build
 
 > **Hecho en Osa 2026** · Track: Built by Hand · Social Impact Tool · Maker: Mylo (@MyloC15) · Mentor: Matthias
 
