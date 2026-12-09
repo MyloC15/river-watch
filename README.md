@@ -63,6 +63,10 @@ I designed RiverWatch by answering five questions.
 
 **Slides:** [presentation/final.pdf](presentation/final.pdf) · present them live at https://myloc15.github.io/river-watch/presentation/slides.html (arrow keys to move, F for full screen)
 
+**QR code:** scan it with a phone camera to open this page.
+
+<img src="presentation/assets/qr.png" width="160" alt="QR code that opens github.com/MyloC15/river-watch">
+
 **How to run it on your computer:**
 1. Download this repo.
 2. Plug both ESP32 boards into the laptop with USB cables, and upload the code. Each folder's `sketch.yaml` says which USB port its board is on; change it if yours is different.
