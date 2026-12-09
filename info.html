@@ -9,9 +9,9 @@
 <style>
   body { margin: 0; background: #05080f; color: #e4ecff; font: 18px/1.55 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
   main { max-width: 720px; margin: 0 auto; padding: 24px 18px 48px; }
-  header { text-align: center; padding: 12px 0 8px; }
-  header img { width: 90px; }
-  h1 { font-size: 40px; font-weight: 300; letter-spacing: 3px; margin: 6px 0 4px; }
+  header { text-align: center; padding: 28px 0 8px; }
+  header .eye, header img { width: 170px; height: 170px; filter: drop-shadow(0 0 30px #8b7dff66); }
+  h1 { font-size: 46px; font-weight: 300; letter-spacing: 4px; margin: 0 0 4px; }
   h1 b { font-weight: 700; }
   .sub { color: #cdd8f3; margin: 0; }
   .who { color: #8193b8; font-size: 15px; margin-top: 8px; }
@@ -35,7 +35,8 @@
 <main>
 
 <header>
-  <img src="river-watch-icon.svg" alt="The RiverWatch eye logo">
+  <svg class="eye" id="eye" viewBox="0 0 64 64" role="img" aria-label="The RiverWatch eye opening and blinking"></svg>
+  <noscript><img src="river-watch-logo.svg" alt="The RiverWatch eye logo"></noscript>
   <h1>River<b>Watch</b></h1>
   <p class="sub">A flash flood alarm for people swimming in rivers</p>
   <p class="who">Made by Mylo · Mentor: Matthias · Mentor Room 18 · Physical build · Hecho en Osa 2026</p>
@@ -94,5 +95,43 @@
 
 <footer>RiverWatch · Hecho en Osa 2026</footer>
 </main>
+<script>
+// The RiverWatch eye: it opens when the page loads, then blinks every few seconds.
+// (The same drawing as the logo and the slides. p = 0 is wide open, p = 1 is shut.)
+(function () {
+  var svg = document.getElementById("eye");
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function ease(t) { return t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t); }
+  function eyePath(p) {
+    var u1 = lerp(18.5, 37, p), u2 = lerp(12, 39, p), l1 = lerp(45.5, 37, p), l2 = lerp(52, 39, p);
+    return "M4 32C12.5 " + u1 + " 22 " + u2 + " 32 " + u2 + "S51.5 " + u1 + " 60 32" +
+           "C51.5 " + l1 + " 42 " + l2 + " 32 " + l2 + "S12.5 " + l1 + " 4 32Z";
+  }
+  svg.innerHTML =
+    '<defs><linearGradient id="g" x1="6" y1="8" x2="58" y2="56" gradientUnits="userSpaceOnUse">' +
+    '<stop offset="0" stop-color="#8fc2ff"/><stop offset=".5" stop-color="#8b7dff"/><stop offset="1" stop-color="#3ddc97"/></linearGradient>' +
+    '<clipPath id="c"><path class="clip"/></clipPath></defs>' +
+    '<g clip-path="url(#c)">' +
+    '<path d="M10 35c4.5 0 4.5-4.5 9-4.5s4.5 4.5 9 4.5 4.5-4.5 9-4.5 4.5 4.5 9 4.5 4.5-4.5 8-4.5" fill="none" stroke="url(#g)" stroke-width="2.2" stroke-linecap="round" opacity=".95"/>' +
+    '<path d="M10 27c4.5 0 4.5 4.5 9 4.5s4.5-4.5 9-4.5 4.5 4.5 9 4.5 4.5-4.5 9-4.5 4.5 4.5 8 4.5" fill="none" stroke="url(#g)" stroke-width="2.2" stroke-linecap="round" opacity=".45"/>' +
+    '<circle cx="32" cy="32" r="4.6" fill="url(#g)"/><circle cx="32" cy="32" r="9" fill="none" stroke="url(#g)" stroke-width="1.2" opacity=".55"/></g>' +
+    '<path class="lid" fill="none" stroke="url(#g)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+  var clip = svg.querySelector(".clip"), lid = svg.querySelector(".lid");
+  function setEye(p) { var d = eyePath(p); clip.setAttribute("d", d); lid.setAttribute("d", d); }
+
+  // How shut the eye is at time t (seconds): shut, opens (0.3-1.4 s), then a quick blink every 4 s.
+  function shutAt(t) {
+    if (t < 1.4) return 1 - ease((t - 0.3) / 1.1);
+    var b = (t - 1.4) % 4;            // time since the last blink started
+    if (b < 2.8) return 0;
+    if (b < 2.95) return ease((b - 2.8) / 0.15);    // close
+    return 1 - ease((b - 2.95) / 0.2);              // open again
+  }
+  var start = Date.now();
+  function tick() { setEye(shutAt((Date.now() - start) / 1000)); }
+  tick();
+  setInterval(tick, 16);   // about 60 times a second
+})();
+</script>
 </body>
 </html>
