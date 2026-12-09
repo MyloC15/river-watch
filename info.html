@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiverWatch · All about the project</title>
+<link rel="icon" href="river-watch-icon.svg">
+<!-- The page the QR code opens. Plain HTML and CSS, no scripts, so it works on any phone, tablet or computer. -->
+<style>
+  body { margin: 0; background: #05080f; color: #e4ecff; font: 18px/1.55 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 18px 48px; }
+  header { text-align: center; padding: 12px 0 8px; }
+  header img { width: 90px; }
+  h1 { font-size: 40px; font-weight: 300; letter-spacing: 3px; margin: 6px 0 4px; }
+  h1 b { font-weight: 700; }
+  .sub { color: #cdd8f3; margin: 0; }
+  .who { color: #8193b8; font-size: 15px; margin-top: 8px; }
+  h2 { color: #5ee7ff; font-size: 22px; margin: 36px 0 10px; border-bottom: 1px solid #1b2a44; padding-bottom: 6px; }
+  p, li { color: #cdd8f3; }
+  b { color: #e4ecff; }
+  ul { padding-left: 22px; }
+  li { margin-bottom: 8px; }
+  img.pic { width: 100%; height: auto; border-radius: 12px; border: 1px solid #1b2a44; display: block; }
+  .two { display: flex; gap: 12px; }
+  .two figure { flex: 1; margin: 0; }
+  figcaption { font-size: 15px; color: #8193b8; text-align: center; margin-top: 6px; }
+  .box { background: #0a1120; border: 1px solid #1b2a44; border-radius: 12px; padding: 14px 16px; }
+  .red { color: #ff4d5e; font-weight: 700; }
+  a { color: #5ee7ff; }
+  .links a { display: block; background: #0a1120; border: 1px solid #1b2a44; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; text-decoration: none; }
+  footer { text-align: center; color: #4d5f84; font-size: 14px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <img src="river-watch-icon.svg" alt="The RiverWatch eye logo">
+  <h1>River<b>Watch</b></h1>
+  <p class="sub">A flash flood alarm for people swimming in rivers</p>
+  <p class="who">Made by Mylo · Mentor: Matthias · Mentor Room 18 · Physical build · Hecho en Osa 2026</p>
+</header>
+
+<h2>The problem</h2>
+<p>The rivers around <b>Uvita</b> flood suddenly. The sky at the swimming spot can be clear while it's raining hard upstream.</p>
+<p>A few months ago my friends <b>Cal and Augustina</b> were swimming in the bamboo forest river when a flash flood hit. They only had <b>seconds</b> of warning and were swept downstream. Luckily a search party found them.</p>
+<div class="box"><b>My goal:</b> give swimmers <b>minutes</b> of warning, not seconds.</div>
+
+<h2>The two parts</h2>
+<div class="two">
+  <figure><img class="pic" src="photos/sensor.jpg" alt="The RiverWatch sensor: a white box with two round sensor eyes"><figcaption><b>The sensor</b>: goes upriver, above the water</figcaption></figure>
+  <figure><img class="pic" src="photos/squawky.jpg" alt="The Squawky: a white box with a black horn"><figcaption><b>The Squawky</b>: the alarm at the swimming spot</figcaption></figure>
+</div>
+
+<h2>How the sensor works</h2>
+<ul>
+  <li>An <b>ultrasonic sensor</b> on an ESP32 board, mounted <b>above</b> the river.</li>
+  <li>It sends out sound and times the <b>echo</b> off the water, about <b>15 times a second</b>. It never touches the water, rocks or logs.</li>
+  <li>Press <b>CALIBRATE</b> and it learns the river's normal level, and how much it wobbles by itself.</li>
+  <li>If the water stays above normal for <b>about a second</b> (18 readings in a row), it raises the alarm. One splash can't set it off. A slower 8-second check also catches gentle rises.</li>
+</ul>
+
+<h2>How the alarm works</h2>
+<ul>
+  <li>The sensor sends the alarm <b>by radio</b> straight to the Squawky (ESP-NOW). No Wi-Fi, no internet, no phone signal.</li>
+  <li>The Squawky plays a loud <b>siren</b> that sweeps up and down, so swimmers get out of the water.</li>
+  <li><b>Heartbeat:</b> every 2 seconds the sensor tells the Squawky "I'm alive". If that stops, the Squawky beeps and the website shows <span class="red">LINK LOST</span>. A broken sensor never looks safe.</li>
+</ul>
+
+<h2>The website</h2>
+<img class="pic" src="presentation/assets/website-small.jpg" alt="The RiverWatch website showing SURGE DETECTED">
+<ul>
+  <li><b>Status:</b> NOMINAL when safe, RISING, or <span class="red">SURGE DETECTED</span> in an alarm. It warns you if something is wrong: LINK LOST, SQUAWKY OFFLINE or SENSOR FAULT.</li>
+  <li>A <b>live graph</b> of the water, and how many cm it is above normal.</li>
+  <li>The <b>CALIBRATE</b> button.</li>
+  <li>A <b>log</b> of every alarm.</li>
+  <li>It gets its readings from the boards through a USB cable to the laptop, so it only shows live readings when the boards are plugged in.</li>
+</ul>
+
+<h2>How I built it</h2>
+<ul>
+  <li>My <b>first physical build</b>. Two ESP32 boards, an ultrasonic sensor and a loud horn, about <b>$20</b> in parts per set.</li>
+  <li>Vibe coded with <b>Claude</b>. Once the AI got the code wrong, and I spent an hour getting it fixed.</li>
+  <li>Tested by me, my dad, my brother, my sister and my mentor Matthias.</li>
+  <li><b>Next:</b> solar batteries, fully weatherproof cases, flashing lights, and testing it on a real river.</li>
+</ul>
+
+<h2>Links</h2>
+<div class="links">
+  <a href="https://github.com/MyloC15/river-watch">📁 All the code and details on GitHub</a>
+  <a href="presentation/slides.html">🎤 My Demo Day slides</a>
+  <a href="./">🌊 The live website (needs the boards plugged in)</a>
+</div>
+
+<footer>RiverWatch · Hecho en Osa 2026</footer>
+</main>
+</body>
+</html>

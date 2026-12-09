@@ -46,6 +46,7 @@ I designed RiverWatch by answering five questions.
 | `hardware/detector-river/` | The river version of the detector, with two sensors (saved for later, not for the demo) |
 | `hardware/sensor-test/` · `hardware/buzzer-test/` | Small tests I used to check the sensor and the buzzer worked |
 | `index.html` | The website: live readings, the alarm and the CALIBRATE button |
+| `info.html` | The page the QR code opens: everything about RiverWatch on one page, for any phone |
 | `bridge.py` · `start-riverwatch.sh` | Reads the boards over the USB cable and sends the readings to the website |
 | `presentation/` | My Demo Day slides (`slides.html`, and `final.pdf` made from it) and `riverwatch-eye.mp4`, the logo closing its eye |
 | `PRD.md` · `TRD.md` · `PROMPT.md` | What I'm building, how I'm building it, and my first prompt for the AI |
@@ -63,9 +64,9 @@ I designed RiverWatch by answering five questions.
 
 **Slides:** [presentation/final.pdf](presentation/final.pdf) · present them live at https://myloc15.github.io/river-watch/presentation/slides.html (arrow keys to move, F for full screen)
 
-**QR code:** scan it with a phone camera to open this page.
+**QR code:** scan it with a phone camera to open [info.html](https://myloc15.github.io/river-watch/info.html), one simple page with everything about RiverWatch.
 
-<img src="presentation/assets/qr.png" width="160" alt="QR code that opens github.com/MyloC15/river-watch">
+<img src="presentation/assets/qr.png" width="160" alt="QR code that opens myloc15.github.io/river-watch/info.html">
 
 **How to run it on your computer:**
 1. Download this repo.
