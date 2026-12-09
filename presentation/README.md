@@ -12,4 +12,4 @@ My Demo Day slides: 5 slides.
   - → or click: next slide · ←: back · F: full screen · R: replay the eye opening
 - **PDF:** `final.pdf`, the same slides for the submission form.
 - **Video:** `riverwatch-eye.mp4`, the RiverWatch eye closing.
-- **QR code:** `assets/qr.png` opens myloc15.github.io/river-watch/info.html, one page with everything about RiverWatch.
+- **QR code:** `assets/qr.png` opens myloc15.github.io/river-watch/about, the RiverWatch page (in `../about/`).
