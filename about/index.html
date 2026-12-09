@@ -586,10 +586,16 @@
   setInterval(reading, 66);
 
   // Buttons
-  $("bFlood").onclick = function () { raining = true; target = FLOOD_Y; };
+  // Press it again any time: the river goes back to normal, then floods again.
+  $("bFlood").onclick = function () {
+    var b = this;
+    function flood() { raining = true; target = FLOOD_Y; b.textContent = "🌧️ Flood it again"; }
+    if (target === FLOOD_Y || alarm) { $("bCal").onclick(); setTimeout(flood, 700); } else flood();
+  };
   $("bSplash").onclick = function () { splashNext = 1; };
   $("bCal").onclick = function () {   // the flood goes away, and CALIBRATE learns the normal level again
     target = NORMAL_Y; water = NORMAL_Y; raining = false; alarm = false; aboveInARow = 0; history = []; sound(false);
+    $("bFlood").textContent = "🌧️ Make it rain upstream";
   };
   $("bRadio").onclick = function () {
     radioOK = !radioOK; lastHeartbeat = Date.now();
