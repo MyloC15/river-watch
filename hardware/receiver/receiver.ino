@@ -8,6 +8,7 @@
 
 #include <WiFi.h>
 #include <esp_now.h>
+#include <Preferences.h>
 
 const uint8_t MESSAGE_VERSION = 4;
 
@@ -67,6 +68,12 @@ volatile bool alarmOn = false;
 volatile bool sensorFault = false;
 volatile bool learning = true;
 volatile bool waitingCal = false;
+// QUIET AT PLUG-IN: the siren only sounds for an alarm that starts after
+// Squawky has heard the sensor say "no alarm" at least once. An alarm that
+// was already on when Squawky was plugged in (left over from an earlier
+// test) stays quiet until that alarm ends (or you press CALIBRATE).
+// (Not after a power dip or crash: see setup().)
+volatile bool armed = false;
 volatile float lastCm = -1;
 volatile unsigned long lastHeardMs = 0;
 volatile bool gotMessage = false;
@@ -82,6 +89,7 @@ void onReceive(const esp_now_recv_info_t *info, const uint8_t *data, int len) {
   memcpy(&msg, data, sizeof(msg));
   if (msg.version != MESSAGE_VERSION) return;               // old code
   alarmOn = msg.alarm;
+  if (!msg.alarm) armed = true;
   sensorFault = msg.fault;
   lastCount = msg.count;
   if (msg.heartbeat) heartbeatWaiting = true;
@@ -148,11 +156,17 @@ void handleHeartbeat() {
   if (!heartbeatWaiting) return;
   heartbeatWaiting = false;
   Serial.printf("HEARTBEAT %lu\n", (unsigned long)lastCount);
-  if (rangeTest && !alarmOn) beep(3000, 40);
+  if (rangeTest && !(alarmOn && armed)) beep(3000, 40);  // not over the siren
 }
 
 void setup() {
   Serial.begin(115200);
+#if CONFIG_IDF_TARGET_ESP32C3 && ARDUINO_USB_CDC_ON_BOOT
+  // Never wait for the computer to read our messages: if Squawky is plugged
+  // into a computer that isn't listening, waiting would stall the siren.
+  // (Unread messages are just dropped.)
+  Serial.setTxTimeoutMs(0);
+#endif
   delay(500);
   Serial.println();
   Serial.println("Riverwatch receiver starting");
@@ -162,7 +176,30 @@ void setup() {
   if (!ledcAttachChannel(BUZZER_PIN_B, SIREN_LOW_HZ, 10, BUZZER_CHANNEL)) Serial.println("buzzer pin B failed");
   buzzerOff();
 
+  // POWER CHECK: if the power supply can't keep up, the board switches itself
+  // off and on again ("brownout"). We count those, so the next time it's
+  // plugged into the laptop the website log says if it happened.
+  esp_reset_reason_t why = esp_reset_reason();
+  Preferences saved;
+  saved.begin("squawky");
+  int brownouts = saved.getInt("brownouts", 0);
+  if (why == ESP_RST_BROWNOUT) saved.putInt("brownouts", ++brownouts);
+  saved.end();
+  Serial.printf("Power check: %d brownout restarts so far (0 = power OK)\n", brownouts);
+
+  // QUIET AT PLUG-IN is only for a real plug-in, the reset button or a new
+  // upload. If Squawky restarted by itself (a power dip from the siren, or a
+  // crash), an alarm that is on is a real one: sound it straight away.
+  if (why != ESP_RST_POWERON && why != ESP_RST_EXT && why != ESP_RST_USB) {
+    armed = true;
+    Serial.println("Restarted by itself: any alarm will sound");
+  }
+
   WiFi.mode(WIFI_STA);
+  // Squawky only listens; it never needs a strong signal of its own. A lower
+  // transmit power means smaller current spikes, which a weak power supply handles
+  // better. (It also cures the C3 mini boards' weak-radio problem.)
+  WiFi.setTxPower(WIFI_POWER_8_5dBm);
   if (esp_now_init() != ESP_OK) {
     Serial.println("ESP-NOW failed to start, restarting");
     delay(1000);
@@ -189,7 +226,7 @@ void loop() {
     // No news from the detector: the website shows LINK LOST (TRD test 4).
     if (!wasOffline) Serial.println("LINK LOST");
     wasOffline = true;
-    if (gotMessage && alarmOn && millis() - heardMs < LOST_ALARM_MS) {
+    if (gotMessage && alarmOn && armed && millis() - heardMs < LOST_ALARM_MS) {
       sirenOnce();  // it was alarming when we lost it
     } else {
       buzzerOff();
@@ -204,8 +241,11 @@ void loop() {
   }
   wasOffline = false;
 
-  if (alarmOn) {
+  if (alarmOn && armed) {
     sirenOnce();
+  } else if (alarmOn) {
+    buzzerOff();  // old alarm from before plug-in: stay quiet
+    delay(20);
   } else {
     buzzerOff();
     if (!learning) learningSinceMs = millis();
@@ -216,6 +256,6 @@ void loop() {
 
   if (millis() - lastPrintMs > 500) {
     lastPrintMs = millis();
-    Serial.printf("%.1f cm  %s\n", lastCm, alarmOn ? "ALARM" : sensorFault ? "SENSOR FAULT" : waitingCal ? "waiting" : learning ? "learning" : "ok");
+    Serial.printf("%.1f cm  %s\n", lastCm, alarmOn ? (armed ? "ALARM" : "ALARM  (quiet: it was already on when Squawky started)") : sensorFault ? "SENSOR FAULT" : waitingCal ? "waiting" : learning ? "learning" : "ok");
   }
 }

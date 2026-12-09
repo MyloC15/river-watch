@@ -464,7 +464,7 @@ $("btnCal").onclick = async () => {
     const r = await fetch("/calibrate", { method: "POST" });
     if (!r.ok) throw new Error();
     points = []; recent = []; baseline = null; drawChart();
-    note("CALIBRATE sent: keep clear for 5 seconds");
+    note("CALIBRATE sent: keep clear for 4 seconds");
   } catch (e) {
     note("CALIBRATE failed: is board 1 plugged in and the bridge running?");
   }

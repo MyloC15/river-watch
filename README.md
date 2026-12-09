@@ -36,7 +36,7 @@ I designed RiverWatch by answering five questions.
 
 **What people see → the rules → the data:**
 - **What people see:** the Squawky siren at the swimming spot, and a website that shows the sensor's readings in real time, a window into the system.
-- **The rules:** the detector learns the normal level when you press CALIBRATE, then raises the alarm when the water goes above it. The alarm stays on until you press CALIBRATE again. The sensor sends the Squawky an "I'm alive" heartbeat every 2 seconds. If the heartbeats stop, the Squawky beeps every few seconds and the website shows LINK LOST, so a broken sensor never looks safe.
+- **The rules:** the detector learns the normal level when you press CALIBRATE, then raises the alarm when the water goes above it. The siren plays for at least 20 seconds, and keeps going until the water is back to normal. The sensor sends the Squawky an "I'm alive" heartbeat every 2 seconds. If the heartbeats stop, the Squawky beeps every few seconds and the website shows LINK LOST, so a broken sensor never looks safe.
 - **The data:** the distance from the sensor down to the water, about 15 readings a second.
 
 | File or folder | What it does |

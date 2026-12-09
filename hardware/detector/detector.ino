@@ -23,21 +23,30 @@ const float RISE_CM = 2.54;
 
 // ===== DEMO ALARM: tune these for your model river =====
 // The board waits until you press CALIBRATE on the website. It then learns
-// the water level, and the alarm goes off as soon as the water is ABOVE_CM
-// higher than that, however slowly it got there. The sensor sees in steps
-// of about 0.4 cm, so 0.3 means "one step higher" (a few millimetres).
-// (Up to ABOVE_MAX_CM if the readings wobble when you calibrate.)
-const float ABOVE_CM = 0.3;
-const float ABOVE_MAX_CM = 1.0;          // if the river wobbles a lot
+// the water level and how much it wobbles by itself, and the alarm goes off
+// as soon as the water is higher than that wobble (plus ABOVE_CM), however
+// slowly it got there. The sensor sees in steps of about 0.4 cm, so 0.2 cm
+// is "half a step" (a couple of millimetres).
+// (Never more than ABOVE_MAX_CM, even if the river wobbles a lot.)
+const float ABOVE_CM = 0.2;
+const float ABOVE_MAX_CM = 0.6;          // if the river wobbles a lot (your real pours are 0.4-0.7 cm)
 
-// Once the alarm goes off it stays on until you press CALIBRATE again.
-const bool LATCH_ALARM = true;
-// The level never moves after calibrating: anything higher alarms.
+// The siren plays for at least MIN_ALARM_MS. After that it stops by itself
+// once the water is back to normal, but keeps going while it stays high.
+// (CALIBRATE also stops it.)
+const bool LATCH_ALARM = false;
+const unsigned long MIN_ALARM_MS = 20000;
+// The old slow follow-down (below) stays off. Instead, FOLLOW DOWN: if the
+// water settles lower than normal (it flowed away, or CALIBRATE was pressed
+// while it was still high), normal moves down to where the water really is,
+// so the next pour is measured from there. Normal never moves up by itself.
 const bool FOLLOW_WATER_DOWN = false;
+const float SETTLE_BELOW_CM = 0.3;              // this much lower (8 s average)
+const unsigned long SETTLE_AFTER_MS = 3000;     // for this long
 
 // AUTO-RESET: the alarm clears once the water has been back near normal
-// (less than half of ABOVE_CM higher) for this long.
-const unsigned long RESET_MS = 3000;
+// (less than half the alarm line higher) for this long.
+const unsigned long RESET_MS = 1000;
 
 // HEARTBEAT: an "I'm alive" message to the Squawky board this often.
 const unsigned long HEARTBEAT_MS = 2000;
@@ -46,11 +55,12 @@ const unsigned long HEARTBEAT_MS = 2000;
 // hear the previous ping's echo.
 const int READ_EVERY_MS = 60;
 
-// CALIBRATING: after CALIBRATE we take this many readings (about 5 s).
+// CALIBRATING: after CALIBRATE we take this many readings (about 4 s).
 // Their trimmed average (see levelOf) becomes the normal level, and how much
-// the river wobbles by itself during those 5 s sets how big a rise counts.
-const int LEARN_READINGS = 75;
-const int LEARN_BLOCKS = 5;             // 5 one-second pieces, to measure the wobble
+// the river wobbles by itself during those 4 s sets how big a rise counts.
+// (Shorter than 4 s misses the river's slower wobble, and the simulated
+// gentle river then gets false alarms.)
+const int LEARN_READINGS = 64;
 // If the readings are all over the place (a hand, something in the way),
 // it keeps calibrating instead of learning a wrong level.
 const float LEARN_STEADY_CM = 4.0;
@@ -80,7 +90,8 @@ const int JUMP_READINGS = 4;
 const float JUMP_AGREE_CM = 1.5;
 
 // Closer than this the sensor can't be trusted: water may be touching it.
-const float TOO_CLOSE_CM = 8.0;
+// (The HC-SR04 can't measure much under about 3 cm.)
+const float TOO_CLOSE_CM = 3.0;
 const float FAR_JUMP_CM = 20.0;
 
 // This many missing echoes in a row (about 2 s) means a sensor fault.
@@ -91,28 +102,33 @@ const int MISSED_HOLD = 5;
 
 // HOW A SMALL RISE IS RECOGNISED (and told apart from a drip or a ripple):
 // 1. The water level is the trimmed average of the last HISTORY readings
-//    (about 1.6 s): sort them, drop the lowest and highest TRIM share (drip
-//    splashes, stray echoes), and average the rest. Gentle up-and-down of
-//    the flow averages out, but a real rise moves every reading.
+//    (about 1 s): sort them, drop the lowest and highest TRIM share (drip
+//    splashes, stray echoes), and average the rest. A real rise moves every
+//    reading; a splash only moves one or two.
 // 2. The rise must stay above the alarm line for ABOVE_READINGS readings in
-//    a row (about 1.2 s). A drip's ripple dies away quicker than that.
-// 3. The alarm line is ABOVE_CM (3 mm) plus WOBBLE_MARGIN times how much the
-//    level wobbled by itself while calibrating, but never above ABOVE_MAX_CM.
+//    a row (about 1 s). A drip's ripple dies away quicker than that.
+// 3. The alarm line is ABOVE_CM (2 mm) plus WOBBLE_MARGIN times how much the
+//    level wobbled by itself while calibrating ("what it's used to"), but
+//    never above ABOVE_MAX_CM.
 // 4. A second, slower check averages the last SLOW_HISTORY readings (about
 //    8 s). The river's own up-and-down cancels out over 8 s, but a real rise
 //    doesn't, so this check can use a lower line (SLOW_MARGIN) and catches
 //    slow fills and small pours on a wobbly river.
-const int HISTORY = 24;
+const int HISTORY = 16;
 const float TRIM = 0.2;
 const int ABOVE_READINGS = 18;
-const float WOBBLE_MARGIN = 1.0;
+const float WOBBLE_MARGIN = 1.5;
 const int SLOW_HISTORY = 120;
 const float SLOW_MARGIN = 0.5;
 const int SLOW_ABOVE_READINGS = 30;
 
-// Board 2's MAC address: messages go only to that board.
-// (The old classic-ESP32 board 2 was D4:E9:F4:04:5C:E8; it broke on 2026-12-06.)
-uint8_t RECEIVER_MAC[] = {0x44, 0x7B, 0x30, 0x88, 0x20, 0x98};  // ESP32-C3 board 2
+// The Squawky boards' MAC addresses: messages go only to these boards.
+// Both are listed, so whichever Squawky is switched on gets the alarm.
+const int RECEIVERS = 2;
+uint8_t RECEIVER_MAC[RECEIVERS][6] = {
+  {0x44, 0x7B, 0x30, 0x88, 0x20, 0x98},  // ESP32-C3 board 2
+  {0xD4, 0xE9, 0xF4, 0x04, 0x5C, 0xE8},  // classic ESP32 board 2 (the older one)
+};
 
 const float CM_PER_US = 0.0343 / 2.0;
 const unsigned long ECHO_TIMEOUT_US = 30000;
@@ -135,6 +151,8 @@ bool holding = false;
 bool waiting = true;  // until CALIBRATE is pressed on the website
 String command;       // text arriving from the website, one line at a time
 unsigned long nearSinceMs = 0;  // when the water got back near normal, 0 = not yet
+unsigned long alarmSinceMs = 0; // when the alarm started
+unsigned long lowerSinceMs = 0; // when the water settled lower than normal, 0 = not
 unsigned long lastHeartbeatMs = 0;
 float normalCm = -1;  // learned distance to the normal water level
 float learn[LEARN_READINGS];
@@ -160,6 +178,7 @@ float slowAboveCm = ABOVE_CM;
 int historyCount = 0;
 
 void forgetRecent() {
+  lowerSinceMs = 0;
   historyCount = 0;
   risenInARow = 0;
   aboveInARow = 0;
@@ -240,14 +259,13 @@ void learnNormal(float cm) {
   learn[learnCount++] = cm;
   if (learnCount < LEARN_READINGS) return;
   learnCount = 0;
-  // How much the level wobbles by itself: the level of each one-second
-  // piece, highest minus lowest.
-  const int per = LEARN_READINGS / LEARN_BLOCKS;
+  // How much the level wobbles by itself: the level of every run of HISTORY
+  // readings in a row (the same check the alarm uses), highest minus lowest.
   float lo = 1e9, hi = -1e9;
-  for (int b = 0; b < LEARN_BLOCKS; b++) {
-    float piece[per];
-    memcpy(piece, learn + b * per, sizeof(piece));
-    float lv = levelOf(piece, per);
+  for (int b = 0; b + HISTORY <= LEARN_READINGS; b++) {
+    float piece[HISTORY];
+    memcpy(piece, learn + b, sizeof(piece));
+    float lv = levelOf(piece, HISTORY);
     lo = min(lo, lv);
     hi = max(hi, lv);
   }
@@ -280,7 +298,7 @@ void startCalibrating() {
   bigDropMs = 0;
   forgetRecent();
   saveAlarm(false);
-  Serial.println("Calibrating: keep clear for 5 seconds");
+  Serial.println("Calibrating: keep clear for 4 seconds");
 }
 
 // The website sends "CAL" (and a new line) down the USB cable.
@@ -323,6 +341,7 @@ void setup() {
     if (normalCm > 0) {
       waiting = false;
       holding = saved.getFloat("alarm", 0) > 0;  // an alarm stays on
+      alarmSinceMs = millis();
     }
     Serial.printf("Restarted by itself, keeping normal %.1f cm\n", normalCm);
   }
@@ -334,11 +353,13 @@ void setup() {
     delay(1000);
     ESP.restart();
   }
-  esp_now_peer_info_t peer = {};
-  memcpy(peer.peer_addr, RECEIVER_MAC, 6);
-  peer.channel = 0;  // whatever channel we're on
-  peer.encrypt = false;
-  if (esp_now_add_peer(&peer) != ESP_OK) Serial.println("Could not add receiver");
+  for (int i = 0; i < RECEIVERS; i++) {
+    esp_now_peer_info_t peer = {};
+    memcpy(peer.peer_addr, RECEIVER_MAC[i], 6);
+    peer.channel = 0;  // whatever channel we're on
+    peer.encrypt = false;
+    if (esp_now_add_peer(&peer) != ESP_OK) Serial.printf("Could not add receiver %d\n", i + 1);
+  }
 }
 
 void loop() {
@@ -380,9 +401,26 @@ void loop() {
     slowHistory[slowCount % SLOW_HISTORY] = cm;
     slowCount++;
     if (slowCount >= SLOW_HISTORY * 1000) slowCount = SLOW_HISTORY;
-    bool slowAbove = slowCount >= SLOW_HISTORY && normalCm - slowLevel() >= slowAboveCm;
+    float slow = slowCount >= SLOW_HISTORY ? slowLevel() : normalCm;
+    bool slowAbove = slowCount >= SLOW_HISTORY && normalCm - slow >= slowAboveCm;
+    // FOLLOW DOWN (see SETTLE_BELOW_CM). The new normal is the higher water of
+    // the 8 s average and the last second, never below the water right now:
+    // the 8 s average lags, and using it alone made the water look risen.
+    float settled = historyCount >= HISTORY ? min(slow, recentLevel()) : normalCm;
+    if (holding || underwater || slowCount < SLOW_HISTORY || settled - normalCm < SETTLE_BELOW_CM) {
+      lowerSinceMs = 0;
+    } else if (lowerSinceMs == 0) {
+      lowerSinceMs = millis();
+    } else if (millis() - lowerSinceMs >= SETTLE_AFTER_MS) {
+      Serial.printf("Water settled lower: normal %.1f -> %.1f cm\n", normalCm, settled);
+      normalCm = settled;
+      saveNormal();
+      lowerSinceMs = 0;
+    }
     slowAboveInARow = slowAbove ? slowAboveInARow + 1 : 0;
-    if (slowAboveInARow >= SLOW_ABOVE_READINGS) trigger = true;
+    // (The slow check only starts an alarm: it remembers 8 s of water, so it
+    // would keep the siren going for a while after the water is back down.)
+    if (slowAboveInARow >= SLOW_ABOVE_READINGS && !holding) trigger = true;
     float middle = historyCount >= HISTORY ? recentLevel() : normalCm;
     float drop = middle - normalCm;
     bool calm = !holding && !underwater;
@@ -416,7 +454,10 @@ void loop() {
   if (missedInARow > FAULT_READINGS) missedInARow = FAULT_READINGS;
 
   if (trigger) {
-    if (!holding) saveAlarm(true);
+    if (!holding) {
+      saveAlarm(true);
+      alarmSinceMs = millis();
+    }
     holding = true;
     nearSinceMs = 0;
   } else if (holding && !LATCH_ALARM) {
@@ -429,10 +470,12 @@ void loop() {
       nearSinceMs = 0;
     } else if (nearSinceMs == 0) {
       nearSinceMs = millis();
-    } else if (millis() - nearSinceMs >= RESET_MS) {
+    } else if (millis() - nearSinceMs >= RESET_MS && millis() - alarmSinceMs >= MIN_ALARM_MS) {
       holding = false;
       nearSinceMs = 0;
       saveAlarm(false);
+      slowCount = 0;  // the slow check forgets the high water it remembers
+      slowAboveInARow = 0;
     }
   }
 
@@ -447,7 +490,11 @@ void loop() {
 
   // We send every reading, so a lost message gets fixed by the next one a
   // moment later. Every 2 s one of them is also marked as the heartbeat.
-  esp_err_t result = esp_now_send(RECEIVER_MAC, (uint8_t *)&msg, sizeof(msg));
+  // (A Squawky that's switched off just misses it; the other still gets it.)
+  esp_err_t result = ESP_OK;
+  for (int i = 0; i < RECEIVERS; i++) {
+    if (esp_now_send(RECEIVER_MAC[i], (uint8_t *)&msg, sizeof(msg)) != ESP_OK) result = ESP_FAIL;
+  }
 
   digitalWrite(LED_PIN, msg.alarm ? HIGH : LOW);
   Serial.printf("%.1f cm  normal %.1f  %s  %s\n", cm, normalCm,
