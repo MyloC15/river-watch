@@ -114,6 +114,13 @@ const int MISSED_HOLD = 5;
 //    8 s). The river's own up-and-down cancels out over 8 s, but a real rise
 //    doesn't, so this check can use a lower line (SLOW_MARGIN) and catches
 //    slow fills and small pours on a wobbly river.
+// 5. QUICK RISE: a clear rise (at least QUICK_CM, and at least QUICK_TIMES
+//    the alarm line) is believed sooner: the average of the middle of just
+//    the last QUICK_HISTORY readings (about 0.6 s, QUICK_DROP thrown away at
+//    each end) must stay that high for QUICK_READINGS readings in a row
+//    (about 0.6 s). A 2 cm pour sounds the alarm about 0.4 s sooner. A short
+//    burst of odd readings (a drip, a fingertip) is thrown away, so it fools
+//    this check no more often than the others.
 const int HISTORY = 16;
 const float TRIM = 0.2;
 const int ABOVE_READINGS = 18;
@@ -121,6 +128,11 @@ const float WOBBLE_MARGIN = 1.5;
 const int SLOW_HISTORY = 120;
 const float SLOW_MARGIN = 0.5;
 const int SLOW_ABOVE_READINGS = 30;
+const int QUICK_HISTORY = 10;
+const int QUICK_READINGS = 10;
+const int QUICK_DROP = 3;        // readings thrown away at each end, so a short burst of odd readings can't count
+const float QUICK_CM = 1.0;
+const float QUICK_TIMES = 2.0;
 
 // The Squawky boards' MAC addresses: messages go only to these boards.
 // Both are listed, so whichever Squawky is switched on gets the alarm.
@@ -169,6 +181,7 @@ float lastCm = -1;
 bool underwater = false;
 int backToNormal = 0;
 int aboveInARow = 0;
+int quickInARow = 0;
 Preferences saved;
 float history[HISTORY];
 float slowHistory[SLOW_HISTORY];
@@ -182,6 +195,7 @@ void forgetRecent() {
   historyCount = 0;
   risenInARow = 0;
   aboveInARow = 0;
+  quickInARow = 0;
   slowCount = 0;
   slowAboveInARow = 0;
 }
@@ -198,12 +212,15 @@ void sortFloats(float *s, int n) {
 // the rest. Odd numbers (splashes, stray echoes) can't move it, but unlike a
 // plain middle value it doesn't jump between the sensor's 0.4 cm steps.
 // (Sorts the array it is given.)
-float levelOf(float *s, int n) {
+float levelOf(float *s, int n, int drop) {
   sortFloats(s, n);
-  int drop = (int)(n * TRIM);
   float sum = 0;
   for (int i = drop; i < n - drop; i++) sum += s[i];
   return sum / (n - 2 * drop);
+}
+
+float levelOf(float *s, int n) {
+  return levelOf(s, n, (int)(n * TRIM));
 }
 
 // The water level over the last 8 s or so.
@@ -211,6 +228,13 @@ float slowLevel() {
   static float s[SLOW_HISTORY];
   memcpy(s, slowHistory, sizeof(s));
   return levelOf(s, SLOW_HISTORY);
+}
+
+// The water level over just the last QUICK_HISTORY readings (about 0.6 s).
+float quickLevel() {
+  float s[QUICK_HISTORY];
+  for (int k = 0; k < QUICK_HISTORY; k++) s[k] = history[(historyCount - 1 - k) % HISTORY];
+  return levelOf(s, QUICK_HISTORY, QUICK_DROP);
 }
 
 // The water level now, from the last HISTORY readings.
@@ -398,6 +422,10 @@ void loop() {
     bool above = historyCount >= HISTORY && normalCm - recentLevel() >= aboveCm;
     aboveInARow = above ? aboveInARow + 1 : 0;
     if (aboveInARow >= ABOVE_READINGS) trigger = true;
+    // QUICK RISE (see point 5 above).
+    bool quick = historyCount >= HISTORY && normalCm - quickLevel() >= max(QUICK_CM, QUICK_TIMES * aboveCm);
+    quickInARow = quick ? quickInARow + 1 : 0;
+    if (quickInARow >= QUICK_READINGS) trigger = true;
     slowHistory[slowCount % SLOW_HISTORY] = cm;
     slowCount++;
     if (slowCount >= SLOW_HISTORY * 1000) slowCount = SLOW_HISTORY;
