@@ -8,7 +8,7 @@
 <meta name="description" content="RiverWatch: a flash flood alarm for people swimming in rivers. Made by Mylo for Hecho en Osa 2026.">
 <link rel="icon" href="../river-watch-icon.svg">
 <!--
-  The page the QR code opens (version 6). Backups: ../about-v1/ to ../about-v5/.
+  The page the QR code opens (version 7). Backups: ../about-v1/ to ../about-v6/.
   The chat bot is in bot.js (that's where its name is too).
   No downloads, no tracking. Works on phones, tablets and computers.
   Everything still shows if JavaScript is off; the animations, the games,
@@ -298,13 +298,6 @@
   #bot .write { position: relative; flex: 1; min-width: 0; background: var(--bg); border-radius: 12px; }
   #botGhost { position: absolute; inset: 0; padding: 11px 13px; font: 16px/1.2 "Avenir Next", -apple-system, sans-serif; color: var(--muted); white-space: pre; overflow: hidden; pointer-events: none; }
   #botGhost .typed { visibility: hidden; }
-  #botHear { display: flex; align-items: center; gap: 10px; padding: 14px; border-top: 1px solid var(--line); }
-  #botHear[hidden], #botForm[hidden], #botChips[hidden] { display: none !important; }
-  #botHear .live { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #d81e36; display: grid; place-items: center; font-size: 21px; animation: live 1.3s infinite; }
-  @keyframes live { from { box-shadow: 0 0 0 0 #d81e36aa; } to { box-shadow: 0 0 0 15px #d81e3600; } }
-  #botHeard { flex: 1; min-width: 0; font-size: 16px; line-height: 1.3; max-height: 84px; overflow-y: auto; }
-  #bot #botHear button { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--btnline); background: var(--btn); color: var(--text); font-size: 18px; cursor: pointer; }
-  #bot #botStop { background: #1a8a58 !important; color: #fff !important; }
   #bot .top button { background: none; border: 0; color: var(--text); font-size: 24px; line-height: 1; cursor: pointer; padding: 6px; }
   #botLog { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
   #botLog div { max-width: 85%; padding: 9px 13px; border-radius: 16px; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
@@ -746,19 +739,13 @@
     <button id="botX" aria-label="Close">×</button></div>
   <div id="botLog" aria-live="polite"></div>
   <div id="botChips"></div>
-  <div id="botHear" hidden>
-    <span class="live">🎤</span><span id="botHeard" aria-live="polite"></span>
-    <button type="button" id="botCancel" aria-label="Cancel">✕</button>
-    <button type="button" id="botStop" aria-label="Done talking">✓</button>
-  </div>
   <form id="botForm">
-    <button type="button" id="botMic" aria-label="Press and talk">🎤</button>
     <div class="write"><div id="botGhost" aria-hidden="true"></div><input id="botIn" maxlength="200" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your question"></div>
     <button aria-label="Send">➤</button>
   </form>
 </div>
 
-<script src="bot.js?v=7"></script>
+<script src="bot.js?v=8"></script>
 <script>
 (function () {
   "use strict";
