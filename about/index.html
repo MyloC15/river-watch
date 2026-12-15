@@ -8,7 +8,7 @@
 <meta name="description" content="RiverWatch: a flash flood alarm for people swimming in rivers. Made by Mylo for Hecho en Osa 2026.">
 <link rel="icon" href="../river-watch-icon.svg">
 <!--
-  The page the QR code opens (version 2). Version 1 is kept in ../about-v1/.
+  The page the QR code opens (version 3). Backups: ../about-v1/ and ../about-v2/.
   One file, no downloads, no tracking. Works on phones, tablets and computers.
   Everything still shows if JavaScript is off; the animations, the games,
   Español and light mode need it.
@@ -69,6 +69,7 @@
   .hero .scroll { margin-top: 34px; color: var(--muted); font-size: 14px; text-decoration: none; letter-spacing: .1em; position: relative; z-index: 2; }
   .hero .scroll span { display: block; }
   .hero .scroll span + span { font-size: 22px; animation: bob 1.6s ease-in-out infinite; }
+  .hero .tilt-on { margin-top: 12px; position: relative; z-index: 2; font: 700 14px/1 "Avenir Next", -apple-system, sans-serif; color: var(--text); background: var(--btn); border: 1px solid var(--btnline); border-radius: 999px; padding: 10px 14px; cursor: pointer; display: none; }
   .hero .tip { color: var(--muted); font-size: 13px; margin-top: 10px; position: relative; z-index: 2; opacity: .8; }
   @keyframes bob { 50% { transform: translateY(6px); } }
   .waves { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none; }
@@ -230,6 +231,55 @@
   footer { text-align: center; padding: 50px 20px 60px; color: var(--muted); font: 500 13px/1.8 "SF Mono", Menlo, monospace; letter-spacing: .15em; text-transform: uppercase; }
   footer .eye { width: 80px; height: 80px; display: block; margin: 0 auto 10px; cursor: pointer; }
 
+  /* ---------- Intro (first visit only) ---------- */
+  .intro { position: fixed; inset: 0; z-index: 50; background: #03050b; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity .9s; cursor: pointer; }
+  .intro[hidden] { display: none; }
+  .intro.out { opacity: 0; pointer-events: none; }
+  .intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .intro svg { width: min(220px, 55vw); height: min(220px, 55vw); position: relative; filter: drop-shadow(0 0 40px #8b7dff99); }
+  .intro .iname { position: relative; font-size: clamp(42px, 11vw, 86px); font-weight: 300; letter-spacing: .12em; color: #e4ecff; opacity: 0; transform: translateY(14px); transition: opacity 1s, transform 1s; }
+  .intro .iname b { font-weight: 700; }
+  .intro .iname.on { opacity: 1; transform: none; }
+  .intro .skip { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); color: #8193b8; font-size: 13px; letter-spacing: .12em; }
+
+  /* ---------- Water that rises as you scroll ---------- */
+  .flood { position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: 0; pointer-events: none; background: linear-gradient(#2a7fd426, #0b35704d); }
+  .flood svg { position: absolute; left: 0; top: -14px; width: 200%; height: 15px; animation: drift 6s linear infinite; }
+  html.light .flood { background: linear-gradient(#2a7fd414, #2a7fd42a); }
+
+  /* ---------- Fireflies and jungle leaves ---------- */
+  .jungle { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .leaf { position: absolute; will-change: transform; }
+  .leaf path { fill: #12301f; }
+  .leaf path + path { fill: none; stroke: #1d4a30; stroke-width: 1.5; }
+  html.light .leaf { opacity: .25; }
+  .fly { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #d8ff8a; box-shadow: 0 0 10px 3px #c8ff5a88;
+    animation: wander var(--d) ease-in-out infinite alternate, twinkle var(--t) ease-in-out infinite; }
+  html.light .fly { display: none; }
+  @keyframes wander { to { transform: translate(var(--x), var(--y)); } }
+  @keyframes twinkle { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+  /* ---------- The Squawky squawks when you scroll to it ---------- */
+  .squawkbox { position: relative; cursor: pointer; }
+  .squawkbox .badge { position: absolute; top: 14px; right: 14px; background: #ff4d5e; color: #fff; font-weight: 800; font-size: 22px; padding: 6px 14px; border-radius: 12px;
+    transform: scale(0) rotate(-12deg); transition: transform .25s cubic-bezier(.3,1.6,.5,1); box-shadow: 0 10px 30px #ff4d5e66; }
+  .squawkbox.squawking .badge { transform: scale(1) rotate(-6deg); }
+  .squawkbox.squawking .photo { animation: shake .12s linear 14; }
+  .squawkbox .tapme { position: absolute; left: 14px; bottom: 14px; background: #05080fcc; color: #e4ecff; font-size: 13px; padding: 6px 10px; border-radius: 999px; }
+
+  /* ---------- 3D boxes you can spin ---------- */
+  .spin { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 760px) { .spin { grid-template-columns: 1fr; } }
+  .stage { height: 320px; perspective: 900px; display: flex; align-items: center; justify-content: center; border-radius: 20px; border: 1px solid var(--line);
+    background: radial-gradient(circle at 50% 40%, #1a2445, var(--panel) 70%); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; position: relative; }
+  html.light .stage { background: radial-gradient(circle at 50% 40%, #e3e9ff, var(--panel) 70%); }
+  .stage:active { cursor: grabbing; }
+  .stage .lbl { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; color: var(--muted); font: 700 12px/1 "SF Mono", Menlo, monospace; letter-spacing: .15em; }
+  .box3d { position: relative; transform-style: preserve-3d; }
+  .box3d .f { position: absolute; transform-style: preserve-3d; border-radius: 6px; box-shadow: inset 0 0 0 1px #0000000f; }
+  .hc { position: absolute; width: 38%; aspect-ratio: 1; top: 20%; border-radius: 50%; background: radial-gradient(circle, #222831 0 30%, #9aa3b5 32% 52%, #4a5162 54% 100%); box-shadow: 0 2px 0 #fff8 inset; }
+  .horn { position: absolute; border-radius: 50%; background: #1b1f2a; left: 50%; top: 50%; }
+
   /* Things slide in as you scroll (only when JavaScript is on) */
   .js .reveal { opacity: 0; transform: translateY(30px); transition: opacity .8s ease, transform .8s ease; }
   .js .reveal.in { opacity: 1; transform: none; }
@@ -242,10 +292,14 @@
 <body>
 <script>document.documentElement.className = "js";</script>
 <div class="glow" id="glow" aria-hidden="true"></div>
+<div class="jungle" id="jungle" aria-hidden="true"></div>
+<div class="flood" id="flood" aria-hidden="true"><svg viewBox="0 0 2400 15" preserveAspectRatio="none"><path fill="#2a7fd426" d="M0 8 Q75 0 150 8 T300 8 T450 8 T600 8 T750 8 T900 8 T1050 8 T1200 8 T1350 8 T1500 8 T1650 8 T1800 8 T1950 8 T2100 8 T2250 8 T2400 8 V15 H0Z"/></svg></div>
+<div class="intro" id="intro" hidden><canvas id="introRain"></canvas><svg id="introEye" viewBox="0 0 64 64" aria-hidden="true"></svg><div class="iname" id="iname">River<b>Watch</b></div><div class="skip" data-i="skip">Tap to skip</div></div>
 
 <div class="tools">
   <button id="bLang" aria-label="Español / English">ES</button>
   <button id="bTheme" aria-label="Light or dark">☀️</button>
+  <button id="bSnd" aria-label="Sound on or off">🔇</button>
   <button id="bShare" data-i="share">Share</button>
 </div>
 <div class="toast" id="toast"></div>
@@ -261,7 +315,8 @@
   <h1>River<b>Watch</b></h1>
   <p class="sub" data-i="sub">A flash flood alarm for people swimming in rivers</p>
   <div class="who" data-i="who">Made by Mylo · Mentor Matthias<br>Mentor Room 18 · Physical build<br>Hecho en Osa 2026</div>
-  <div class="tip" data-i="tip">Move your mouse or tap: the eye is watching</div>
+  <div class="tip" data-i="tip">Move your mouse or tilt your phone: the eye is watching</div>
+  <button class="tilt-on" id="bTilt" data-i="bTilt">📱 Let the eye follow my phone</button>
   <a class="scroll" href="#story"><span data-i="scroll">Scroll</span><span>⌄</span></a>
   <div class="waves" aria-hidden="true">
     <svg class="w1" viewBox="0 0 2400 110" preserveAspectRatio="none"><path fill="#0f2a4a" d="M0 60 Q150 20 300 60 T600 60 T900 60 T1200 60 T1500 60 T1800 60 T2100 60 T2400 60 V110 H0Z"/></svg>
@@ -376,7 +431,7 @@
           <g id="pings"></g>
           <path id="radioPath" d="M132 34 Q240 10 340 90" fill="none" stroke="#2b3c63" stroke-width="2" stroke-dasharray="4 5"/>
           <circle id="hb" r="5" fill="#5ee7ff" opacity="0"/>
-          <g transform="translate(350 112)">
+          <g transform="translate(350 112)" id="simSquawky" style="cursor:pointer">
             <g class="squawk-rings"><circle r="14"/><circle r="14"/><circle r="14"/></g>
             <g class="shake">
               <rect x="-16" y="-4" width="32" height="22" rx="4" fill="#e8ecf4"/>
@@ -406,6 +461,7 @@
           <button class="btn" id="bRadio">✂️ Break the radio</button>
           <button class="btn" id="bSound">🔇 Sound off</button>
         </div>
+        <p class="hint" data-i="shakeHint">📱 On a phone? Shake it to make it rain. Tap the Squawky to hear it.</p>
         <p class="hint" data-i="hint">The real sensor sounds the alarm when the water stays above normal for about a second (18 readings in a row).</p>
       </div>
     </div>
@@ -441,7 +497,22 @@
         <li><b>Heartbeat:</b> every 2 seconds the sensor says "I'm alive". If that stops, the Squawky beeps and the website shows <b class="bad">LINK LOST</b>. A broken sensor never looks safe.</li>
       </ul>
     </div>
-    <img class="photo reveal" src="../photos/squawky.jpg" alt="The Squawky: a white box with a black horn on top">
+    <div class="squawkbox reveal" id="squawkPhoto"><img class="photo" src="../photos/squawky.jpg" alt="The Squawky: a white box with a black horn on top"><div class="badge">SQUAWK!</div><div class="tapme" data-i="tapme">👆 Tap to squawk</div></div>
+  </div>
+</section>
+
+<!-- ================= 3D ================= -->
+<section class="block">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker" data-i="k3d">Look closer</div>
+      <h2 data-i="h3d">Spin them <span class="g">around</span></h2>
+      <p data-i="p3d">Drag to turn the sensor and the Squawky. Tap the Squawky to make it squawk.</p>
+    </div>
+    <div class="spin reveal">
+      <div class="stage" id="stageS"><div class="box3d" id="boxS"></div><div class="lbl" data-i="lblS">SENSOR · UPRIVER</div></div>
+      <div class="stage" id="stageQ"><div class="box3d" id="boxQ"></div><div class="lbl" data-i="lblQ">SQUAWKY · SWIMMING SPOT</div></div>
+    </div>
   </div>
 </section>
 
@@ -558,7 +629,7 @@
     share: "Compartir",
     sub: "Una alarma de crecidas repentinas para quienes nadan en los ríos",
     who: "Hecho por Mylo · Mentor Matthias<br>Sala de mentores 18 · Construcción física<br>Hecho en Osa 2026",
-    tip: "Mueve el ratón o toca: el ojo te está mirando",
+    tip: "Mueve el ratón o inclina el teléfono: el ojo te está mirando",
     scroll: "Baja",
     k1: "Por qué lo hice", h1: "Las crecidas repentinas casi <span class=\"g\">no avisan</span>",
     p1a: "Los ríos cerca de <b>Uvita</b> crecen de repente. El cielo donde nadas puede estar <b>despejado</b> mientras llueve fuerte <b>río arriba</b>.",
@@ -606,7 +677,13 @@
     qa6: "¿Cuánto cuesta?", qa6a: "Unos $20 en piezas por equipo: el sensor y el Squawky.",
     k11: "Más", h11: "Todo <span class=\"g\">RiverWatch</span>",
     a1: "📁 El código<span>Todo en GitHub</span>", a2: "🎤 Mis diapositivas<span>Del Demo Day</span>", a3: "🌊 La web en vivo<span>Necesita las placas conectadas</span>",
-    made: "Hecho por Mylo"
+    made: "Hecho por Mylo",
+    skip: "Toca para saltar", bTilt: "📱 Que el ojo siga mi teléfono",
+    shakeHint: "📱 ¿En un teléfono? Agítalo para que llueva. Toca el Squawky para oírlo.",
+    tapme: "👆 Toca para que suene",
+    k3d: "Míralos de cerca", h3d: "Dales <span class=\"g\">la vuelta</span>",
+    p3d: "Arrastra para girar el sensor y el Squawky. Toca el Squawky para que grite.",
+    lblS: "SENSOR · RÍO ARRIBA", lblQ: "SQUAWKY · DONDE SE NADA"
   };
   var EN = {};
   document.querySelectorAll("[data-i]").forEach(function (el) { EN[el.getAttribute("data-i")] = el.innerHTML; });
@@ -797,6 +874,7 @@
   var SENSOR_Y = 52, CM = 0.5, NORMAL_Y = 230, FLOOD_Y = 150;
   var water = NORMAL_Y, target = NORMAL_Y, normalCm = (NORMAL_Y - SENSOR_Y) * CM;
   var aboveInARow = 0, alarm = false, splashNext = 0, raining = false, splashShowUntil = 0;
+  var tapSquawkUntil = 0;   // tapping the Squawky shakes it for a moment
   var radioOK = true, lastHeartbeat = Date.now(), linkLost = false, flooded = false;
   var history = [], phase = 0, readingCount = 0, swimX = 200, swimY = NORMAL_Y;
   var ABOVE_CM = 1.0, ABOVE_READINGS = 18;
@@ -853,7 +931,7 @@
     if (splashNext > 0) { cm -= 9; splashNext--; splashShowUntil = Date.now() + 1800; }
     var rise = normalCm - cm;
     aboveInARow = rise >= ABOVE_CM ? aboveInARow + 1 : 0;
-    if (aboveInARow >= ABOVE_READINGS && !alarm) { alarm = true; sound(); }
+    if (aboveInARow >= ABOVE_READINGS && !alarm) { alarm = true; sound(); if (radioOK && navigator.vibrate) try { navigator.vibrate([300, 120, 300, 120, 600]); } catch (e) {} }
     history.push(rise); if (history.length > 120) history.shift();
 
     $("rDist").textContent = cm.toFixed(1);
@@ -868,7 +946,7 @@
     if (radioOK && Date.now() - lastHeartbeat >= 2000) { lastHeartbeat = Date.now(); heartbeat(); }
     linkLost = !radioOK && Date.now() - lastHeartbeat > 6000;
 
-    scene.classList.toggle("alarm", alarm && radioOK);
+    scene.classList.toggle("alarm", (alarm && radioOK) || Date.now() < tapSquawkUntil);
     if (alarm && radioOK) setStatus("surge", w("surge"));
     else if (linkLost) setStatus("lost", w("lost"));
     else if (alarm) setStatus("surge", w("surgeNoRadio"));
@@ -876,7 +954,7 @@
     else if (rise >= 0.4 && aboveInARow > 0) setStatus("rising", w("rising"));
     else if (!radioOK) setStatus("rising", w("noHb"));
     else setStatus("ok", w("ok"));
-    if (readingCount % 6 === 0) ping();
+    if (readingCount % 6 === 0) { ping(); if (soundOn && !(alarm && radioOK)) beep(1700, 0.04, 0.025); }
   }
   function heartbeat() {
     if (reduce) return;
@@ -904,6 +982,7 @@
     $("bFlood").textContent = flooded ? w("again") : w("flood");
     $("bRadio").textContent = radioOK ? w("breakR") : w("fixR"); $("bRadio").classList.toggle("on", !radioOK);
     $("bSound").textContent = soundOn ? w("soundOn") : w("soundOff"); $("bSound").classList.toggle("on", soundOn);
+    $("bSnd").textContent = soundOn ? "🔊" : "🔇";
     if (waveDone) $("bWave").textContent = w("waveAgain");
   }
 
@@ -940,6 +1019,190 @@
       sweep = setInterval(function () { f += up ? 80 : -80; if (f >= 4000) up = false; if (f <= 2000) up = true; osc.frequency.value = f; }, 10);
     } else gain.gain.value = 0;
   }
+
+  /* ---------- Sounds ---------- */
+  // One shared sound maker. Phones only allow sound after a tap.
+  var actx = null;
+  function audio() {
+    if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; actx = new AC(); }
+    if (actx.resume) actx.resume();
+    return actx;
+  }
+  function beep(hz, secs, vol) {
+    var a = audio(); if (!a) return;
+    var o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+    o.type = "sine"; o.frequency.value = hz; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + secs);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + secs + 0.02);
+  }
+  // A short squawk: the same up-and-down sweep as the real siren
+  function squawkSound() {
+    var a = audio(); if (!a) return;
+    var o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+    o.type = "square";
+    for (var k = 0; k < 3; k++) { o.frequency.setValueAtTime(2000, t + k * 0.3); o.frequency.linearRampToValueAtTime(4000, t + k * 0.3 + 0.15); o.frequency.linearRampToValueAtTime(2000, t + k * 0.3 + 0.3); }
+    g.gain.setValueAtTime(0.05, t); g.gain.setValueAtTime(0.05, t + 0.85); g.gain.linearRampToValueAtTime(0, t + 0.9);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.95);
+  }
+  $("bSnd").onclick = function () { $("bSound").onclick(); };
+
+  /* ---------- The Squawky photo squawks when you scroll to it, or tap it ---------- */
+  var sqPhoto = $("squawkPhoto"), sqTimer = null;
+  function squawkPhoto(withSound) {
+    sqPhoto.classList.remove("squawking"); void sqPhoto.offsetWidth; sqPhoto.classList.add("squawking");
+    clearTimeout(sqTimer); sqTimer = setTimeout(function () { sqPhoto.classList.remove("squawking"); }, 1800);
+    if (withSound) squawkSound();
+    if (navigator.vibrate) try { navigator.vibrate(200); } catch (e) {}
+  }
+  sqPhoto.addEventListener("click", function () { squawkPhoto(true); });
+  if ("IntersectionObserver" in window && !reduce) new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) squawkPhoto(soundOn); });
+  }, { threshold: 0.6 }).observe(sqPhoto);
+  $("simSquawky").addEventListener("click", function () { squawkSound(); tapSquawkUntil = Date.now() + 900; });
+
+  /* ---------- Water rises as you scroll ---------- */
+  var floodEl = $("flood");
+  function onScroll() {
+    var max = document.documentElement.scrollHeight - innerHeight, k = max > 0 ? Math.min(1, scrollY / max) : 0;
+    floodEl.style.height = (k * 45) + "vh";
+    leaves.forEach(function (l) {
+      var H = innerHeight + 300, y = ((l.y - scrollY * l.speed) % H + H) % H - 150;
+      l.el.style.transform = "translateY(" + y.toFixed(1) + "px) rotate(" + (l.rot + scrollY * l.speed * 0.02).toFixed(1) + "deg)";
+    });
+  }
+
+  /* ---------- Jungle leaves (they drift past at different speeds) and fireflies ---------- */
+  var jungle = $("jungle"), leaves = [], narrow = innerWidth < 700;
+  var LEAF = '<svg viewBox="0 0 100 160"><path d="M50 0C90 30 100 90 50 160 0 90 10 30 50 0Z"/><path d="M50 10V150M50 50L25 35M50 80L20 62M50 110L28 95M50 50L75 35M50 80L80 62M50 110L72 95"/></svg>';
+  for (var li = 0; li < 10; li++) {
+    var el = document.createElement("div"), left = li % 2 === 0, size = (narrow ? 50 : 90) + Math.random() * (narrow ? 40 : 90);
+    el.className = "leaf"; el.innerHTML = LEAF; el.style.width = size + "px";
+    el.style[left ? "left" : "right"] = (-size * (narrow ? 0.6 : 0.35)) + "px";
+    jungle.appendChild(el);
+    leaves.push({ el: el, y: Math.random() * (innerHeight + 300), speed: 0.15 + Math.random() * 0.5, rot: (left ? 30 : -30) + Math.random() * 40 - 20 });
+  }
+  if (!reduce) for (var fi = 0; fi < (narrow ? 10 : 18); fi++) {
+    var f = document.createElement("div"); f.className = "fly";
+    f.style.left = Math.random() * 100 + "%"; f.style.top = Math.random() * 100 + "%";
+    f.style.setProperty("--d", (6 + Math.random() * 8) + "s"); f.style.setProperty("--t", (2 + Math.random() * 3) + "s");
+    f.style.setProperty("--x", (Math.random() * 160 - 80) + "px"); f.style.setProperty("--y", (Math.random() * 160 - 80) + "px");
+    f.style.animationDelay = "0s, " + (Math.random() * 3) + "s";
+    jungle.appendChild(f);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  onScroll();
+
+  /* ---------- 3D boxes you can spin ---------- */
+  function box(el, w, h, d, faces) {
+    var shade = { front: "#e8ecf4", back: "#dfe4ee", left: "#cfd6e4", right: "#cfd6e4", top: "#f4f6fb", bottom: "#aab3c5" };
+    var spec = {
+      front: [w, h, "translateZ(" + d / 2 + "px)"], back: [w, h, "rotateY(180deg) translateZ(" + d / 2 + "px)"],
+      right: [d, h, "rotateY(90deg) translateZ(" + w / 2 + "px)"], left: [d, h, "rotateY(-90deg) translateZ(" + w / 2 + "px)"],
+      top: [w, d, "rotateX(90deg) translateZ(" + h / 2 + "px)"], bottom: [w, d, "rotateX(-90deg) translateZ(" + h / 2 + "px)"]
+    };
+    el.style.width = w + "px"; el.style.height = h + "px";
+    Object.keys(spec).forEach(function (k) {
+      var f = document.createElement("div"), s = spec[k];
+      f.className = "f"; f.style.width = s[0] + "px"; f.style.height = s[1] + "px";
+      f.style.left = (w - s[0]) / 2 + "px"; f.style.top = (h - s[1]) / 2 + "px";
+      f.style.transform = s[2]; f.style.background = shade[k];
+      if (faces[k]) f.innerHTML = faces[k];
+      el.appendChild(f);
+    });
+  }
+  box($("boxS"), 170, 100, 70, {
+    front: '<div class="hc" style="left:6%"></div><div class="hc" style="right:6%"></div>',
+    top: '<div style="position:absolute;left:50%;top:50%;width:14px;height:40px;margin:-20px 0 0 -7px;background:#5b6b8c;border-radius:3px;transform:translateZ(20px) rotateX(-90deg)"></div>'
+  });
+  var hornHtml = '';
+  [[84, 0], [70, 8], [56, 16], [44, 22], [34, 26]].forEach(function (h2) {
+    hornHtml += '<div class="horn" style="width:' + h2[0] + 'px;height:' + h2[0] + 'px;margin:' + (-h2[0] / 2) + 'px 0 0 ' + (-h2[0] / 2) + 'px;transform:translateZ(' + h2[1] + 'px);' + (h2[1] === 26 ? 'background:#0b0d12' : '') + '"></div>';
+  });
+  box($("boxQ"), 140, 90, 120, { top: hornHtml, front: '<div style="position:absolute;left:12px;bottom:10px;width:10px;height:10px;border-radius:50%;background:#3ddc97;box-shadow:0 0 8px #3ddc97"></div>' });
+  function spinner(stage, boxEl, onTap) {
+    var rx = -18, ry = 30, vy = reduce ? 0 : 0.35, drag = null, moved = 0;
+    function draw() { boxEl.style.transform = "rotateX(" + rx + "deg) rotateY(" + ry + "deg)"; }
+    stage.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY }; moved = 0; vy = 0; });
+    window.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY }; moved += Math.abs(dx) + Math.abs(dy);
+      ry += dx * 0.6; rx = Math.max(-80, Math.min(80, rx - dy * 0.4)); vy = dx * 0.3; draw();
+    });
+    window.addEventListener("pointerup", function () { if (drag && moved < 6 && onTap) onTap(); drag = null; if (!reduce && Math.abs(vy) < 0.2) vy = 0.35; });
+    window.addEventListener("pointercancel", function () { drag = null; });
+    setInterval(function () { if (!drag) { ry += vy; vy += ((reduce ? 0 : 0.35) - vy) * 0.02; draw(); } }, 16);
+    draw();
+  }
+  spinner($("stageS"), $("boxS"));
+  spinner($("stageQ"), $("boxQ"), function () {
+    squawkSound(); var b = $("boxQ"); b.style.animation = "none"; void b.offsetWidth;
+    b.parentNode.animate && b.parentNode.animate([{ transform: "translateX(-3px)" }, { transform: "translateX(3px)" }], { duration: 90, iterations: 8 });
+  });
+
+  /* ---------- Tilt your phone: the eyes follow ---------- */
+  var baseBeta = null, lastMouse = 0;
+  window.addEventListener("mousemove", function () { lastMouse = Date.now(); });
+  function onTilt(e) {
+    if (e.gamma == null || Date.now() - lastMouse < 3000) return;
+    if (baseBeta === null) baseBeta = e.beta;
+    var nx = Math.max(-1, Math.min(1, e.gamma / 25)), ny = Math.max(-1, Math.min(1, (e.beta - baseBeta) / 25));
+    eyes.forEach(function (ey) { ey.tx = nx * 5; ey.ty = ny * 3; });
+    $("pupL").setAttribute("cx", 102 + nx * 2.6); $("pupL").setAttribute("cy", 52 + ny * 2.6);
+    $("pupR").setAttribute("cx", 118 + nx * 2.6); $("pupR").setAttribute("cy", 52 + ny * 2.6);
+    if (Math.abs(nx) > 0.15 || Math.abs(ny) > 0.15) wake();
+  }
+  /* ---------- Shake your phone: it rains in the flood game ---------- */
+  var lastShake = 0, prevA = null;
+  function onMotion(e) {
+    var a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+    if (prevA) {
+      var jolt = Math.abs(a.x - prevA.x) + Math.abs(a.y - prevA.y) + Math.abs(a.z - prevA.z);
+      var r = scene.getBoundingClientRect(), visible = r.top < innerHeight && r.bottom > 0;
+      if (jolt > 30 && visible && Date.now() - lastShake > 3000 && !raining) { lastShake = Date.now(); $("bFlood").click(); }
+    }
+    prevA = { x: a.x, y: a.y, z: a.z };
+  }
+  function listenMotion() {
+    window.addEventListener("deviceorientation", onTilt);
+    window.addEventListener("devicemotion", onMotion);
+  }
+  // Always listen: phones that allow it just work. iPhones (and some others) stay
+  // silent until you say yes, so if nothing arrives, a phone shows a button that asks.
+  listenMotion();
+  var DO = window.DeviceOrientationEvent, DM = window.DeviceMotionEvent;
+  var touchPhone = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+  if (touchPhone && DO && typeof DO.requestPermission === "function") setTimeout(function () {
+    if (baseBeta !== null) return;   // already working
+    $("bTilt").style.display = "inline-block";
+    $("bTilt").onclick = function (ev) {
+      ev.stopPropagation();
+      var asks = [DO.requestPermission()];
+      if (DM && typeof DM.requestPermission === "function") asks.push(DM.requestPermission());
+      Promise.all(asks).then(function () { $("bTilt").style.display = "none"; }).catch(function () {});
+    };
+  }, 1500);
+
+  /* ---------- Intro: rain, then the eye opens (first visit only) ---------- */
+  (function () {
+    var seen = false; try { seen = !!localStorage.rwIntro; } catch (e) {}
+    if (/[?&]intro=1/.test(location.search)) seen = false;
+    if (seen || reduce) return;
+    try { localStorage.rwIntro = "1"; } catch (e) {}
+    var intro = $("intro"), cv = $("introRain"), c2 = cv.getContext("2d"), ie = makeEye($("introEye")), start = Date.now(), done = false;
+    intro.hidden = false; ie.set(1);
+    var drops = []; for (var k = 0; k < 120; k++) drops.push({ x: Math.random(), y: Math.random(), v: 0.6 + Math.random() * 0.8 });
+    function finish() { if (done) return; done = true; intro.classList.add("out"); t0 = Date.now() - 1600; setTimeout(function () { clearInterval(timer); intro.remove(); }, 1000); }
+    intro.addEventListener("click", finish);
+    var timer = setInterval(function () {
+      var t = (Date.now() - start) / 1000, W = cv.width = cv.clientWidth, H = cv.height = cv.clientHeight;
+      c2.strokeStyle = "rgba(127,180,255,.35)"; c2.lineWidth = 1.2; c2.beginPath();
+      drops.forEach(function (dr) { dr.y += dr.v * 0.02; if (dr.y > 1) { dr.y = -0.05; dr.x = Math.random(); } c2.moveTo(dr.x * W, dr.y * H); c2.lineTo(dr.x * W - 3, dr.y * H + 14); });
+      c2.stroke();
+      ie.set(t < 0.9 ? 1 : 1 - ease((t - 0.9) / 1.3)); ie.step();
+      if (t > 2.0) $("iname").classList.add("on");
+      if (t > 3.6) finish();
+    }, 16);
+  })();
 
   // Remember language and light mode from last time
   try { if (localStorage.rwLight) setTheme(true); if (localStorage.rwLang === "es") setLang("es"); } catch (e) {}

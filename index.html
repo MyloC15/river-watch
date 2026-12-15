@@ -130,6 +130,7 @@
     <div class="sub">FLASH-FLOOD EARLY WARNING // CONTROL</div>
   </div>
   <div class="hright">
+    <button id="qrBtn" title="Scan to see everything about RiverWatch" aria-label="Show the QR code"><img src="presentation/assets/qr.svg" alt=""> SCAN ME</button>
     <div><span class="dot" id="linkDot"></span>LINK <b id="linkText">OFFLINE</b></div>
     <div>UPTIME <b id="uptime">00:00:00</b></div>
     <div>CLOCK <b id="clock">--:--:--</b></div>
@@ -471,6 +472,29 @@ $("btnCal").onclick = async () => {
   setTimeout(() => { b.disabled = false; b.textContent = "Calibrate"; }, 3000);
 };
 $("btnClear").onclick = () => { points = []; minD = Infinity; maxD = -Infinity; drawChart(); };
+</script>
+
+<!-- ===== QR code: click SCAN ME at the top to make it big ===== -->
+<div id="qrBig" hidden>
+  <div class="qrbox">
+    <img src="presentation/assets/qr.svg" alt="QR code for myloc15.github.io/river-watch/about">
+    <b>📷 Scan me</b>
+    <a href="https://myloc15.github.io/river-watch/about/">or click here to open the RiverWatch page</a>
+  </div>
+</div>
+<style>
+  #qrBtn { display: flex; align-items: center; gap: 8px; background: #fff; color: #05080f; border: 0; border-radius: 10px; padding: 4px 10px 4px 4px; font: 700 12px/1 -apple-system, sans-serif; letter-spacing: 1px; cursor: pointer; }
+  #qrBtn img { width: 38px; height: 38px; filter: none; display: block; }
+  #qrBig { position: fixed; inset: 0; z-index: 100; background: #03050be6; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #qrBig[hidden] { display: none; }
+  #qrBig .qrbox { background: #fff; color: #05080f; border-radius: 24px; padding: 18px; text-align: center; font-family: -apple-system, sans-serif; font-size: 24px; }
+  #qrBig .qrbox img { display: block; width: min(440px, 78vw, 65vh); }
+  #qrBig .qrbox a { display: block; color: #4b2bc4; font-size: 15px; margin-top: 8px; }
+</style>
+<script>
+  document.getElementById("qrBtn").onclick = () => { document.getElementById("qrBig").hidden = false; };
+  document.getElementById("qrBig").onclick = () => { document.getElementById("qrBig").hidden = true; };
+  addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("qrBig").hidden = true; });
 </script>
 </body>
 </html>
