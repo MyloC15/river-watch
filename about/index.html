@@ -8,7 +8,7 @@
 <meta name="description" content="RiverWatch: a flash flood alarm for people swimming in rivers. Made by Mylo for Hecho en Osa 2026.">
 <link rel="icon" href="../river-watch-icon.svg">
 <!--
-  The page the QR code opens (version 3). Backups: ../about-v1/ and ../about-v2/.
+  The page the QR code opens (version 4). Backups: ../about-v1/, ../about-v2/ and ../about-v3/.
   One file, no downloads, no tracking. Works on phones, tablets and computers.
   Everything still shows if JavaScript is off; the animations, the games,
   Español and light mode need it.
@@ -105,6 +105,7 @@
   .vs .big { font-size: clamp(34px, 8vw, 56px); font-weight: 800; line-height: 1; }
   .vs .lbl { color: var(--muted); font-size: 15px; margin-top: 8px; }
   .vs .arrow { font-size: 34px; color: var(--violet); }
+  @media (max-width: 560px) { .vs { grid-template-columns: minmax(0, 1fr); gap: 8px; } .vs .arrow { transform: rotate(90deg); text-align: center; } }
   .bad { color: var(--red); } .good { color: var(--green); }
 
   /* How it works: three steps with moving signals */
@@ -231,7 +232,7 @@
   footer { text-align: center; padding: 50px 20px 60px; color: var(--muted); font: 500 13px/1.8 "SF Mono", Menlo, monospace; letter-spacing: .15em; text-transform: uppercase; }
   footer .eye { width: 80px; height: 80px; display: block; margin: 0 auto 10px; cursor: pointer; }
 
-  /* ---------- Intro (first visit only) ---------- */
+  /* ---------- Intro: you meet the eye on every visit ---------- */
   .intro { position: fixed; inset: 0; z-index: 50; background: #03050b; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity .9s; cursor: pointer; }
   .intro[hidden] { display: none; }
   .intro.out { opacity: 0; pointer-events: none; }
@@ -240,7 +241,60 @@
   .intro .iname { position: relative; font-size: clamp(42px, 11vw, 86px); font-weight: 300; letter-spacing: .12em; color: #e4ecff; opacity: 0; transform: translateY(14px); transition: opacity 1s, transform 1s; }
   .intro .iname b { font-weight: 700; }
   .intro .iname.on { opacity: 1; transform: none; }
+  .intro .hello { position: relative; color: #cdd8f3; font-size: clamp(17px, 4.6vw, 24px); margin-top: 14px; min-height: 1.5em; text-align: center; padding: 0 20px; opacity: 0; transition: opacity .6s; }
+  .intro .hello.on { opacity: 1; }
+  .intro.flash { animation: lightning .9s ease-out; }
+  @keyframes lightning { 0% { background: #03050b; } 12% { background: #26345f; } 100% { background: #03050b; } }
+  /* Fly through the pupil into the page */
+  .intro svg { transition: transform 1s cubic-bezier(.7, 0, .85, .4); transform-origin: 50% 50%; }
+  .intro.out { transition: opacity .55s .5s; }
+  .intro.out svg { transform: scale(34); filter: none; }
+  .intro.out .iname, .intro.out .hello, .intro.out .skip { opacity: 0; transition: opacity .25s; }
   .intro .skip { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); color: #8193b8; font-size: 13px; letter-spacing: .12em; }
+
+  /* ---------- Winner badge ---------- */
+  .winner { position: relative; z-index: 2; overflow: hidden; display: inline-flex; align-items: center; gap: 12px; margin: 4px 0 20px; padding: 12px 22px 12px 16px; border: 0; border-radius: 999px; cursor: pointer; text-align: left;
+    background: linear-gradient(110deg, #b8780a, #ffd65a 35%, #fff3b8 50%, #ffc93c 65%, #b8780a); color: #3a2400; box-shadow: 0 0 44px #ffc93c66, inset 0 0 0 2px #fff6; touch-action: manipulation; transition: transform .2s; }
+  .winner:hover { transform: scale(1.05) rotate(-1deg); }
+  .winner .cup { font-size: 34px; line-height: 1; animation: cup 2.4s ease-in-out infinite; }
+  .winner b { display: block; color: #3a2400; font: 800 20px/1.1 "Avenir Next", -apple-system, sans-serif; letter-spacing: .12em; }
+  .winner small { font: 700 12px/1.2 "SF Mono", Menlo, monospace; letter-spacing: .08em; }
+  .winner::after { content: ""; position: absolute; top: 0; bottom: 0; width: 60px; left: -90px; background: linear-gradient(90deg, transparent, #ffffffcc, transparent); transform: skewX(-20deg); animation: shine 3.4s ease-in-out infinite; }
+  @keyframes shine { 55%, 100% { left: 120%; } }
+  @keyframes cup { 50% { transform: rotate(10deg) scale(1.12); } }
+  .confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
+
+  /* ---------- Games ---------- */
+  .games { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 820px) { .games { grid-template-columns: 1fr; } }
+  .game { padding: 18px; }
+  .game h3 { margin: 0 0 4px; font-size: 24px; }
+  .game p { font-size: 15px; min-height: 4.6em; margin-bottom: 10px; }
+  @media (max-width: 820px) { .game p { min-height: 0; } }
+  .game canvas { display: block; width: 100%; aspect-ratio: 8 / 5; border-radius: 14px; border: 1px solid var(--line); background: #08101f; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .game .bar { display: flex; justify-content: space-between; gap: 8px; font: 700 14px/1 "SF Mono", Menlo, monospace; margin: 12px 0; min-height: 18px; }
+  .game .msg { min-height: 1.5em; font-weight: 700; font-size: 15px; margin: 0 0 10px; color: var(--amber); }
+  .game .btn { width: 100%; }
+  .btn.alarm { background: #d81e36; color: #fff; border: 0; font-size: 18px; padding: 16px; margin-bottom: 10px; }
+  .btn:disabled { opacity: .4; cursor: default; }
+
+  /* ---------- Squawky Bot ---------- */
+  #botBtn { position: fixed; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 25; width: 62px; height: 62px; border-radius: 50%; border: 1px solid var(--btnline); background: var(--panel); box-shadow: 0 8px 30px #0008, 0 0 24px #8b7dff55; cursor: pointer; padding: 8px; touch-action: manipulation; }
+  #botBtn svg { width: 100%; height: 100%; display: block; }
+  #bot { position: fixed; right: 14px; bottom: 88px; z-index: 26; width: min(370px, calc(100vw - 28px)); height: min(500px, calc(100vh - 110px)); height: min(500px, calc(100dvh - 110px)); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--btnline); border-radius: 20px; box-shadow: 0 20px 70px #000a; overflow: hidden; }
+  #bot[hidden] { display: none; }
+  #bot .top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 700; }
+  #bot .top small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  #bot .top button { background: none; border: 0; color: var(--text); font-size: 24px; line-height: 1; cursor: pointer; padding: 6px; }
+  #botLog { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+  #botLog div { max-width: 85%; padding: 9px 13px; border-radius: 16px; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+  #botLog .b { background: var(--bg); border: 1px solid var(--line); color: var(--soft); align-self: flex-start; border-bottom-left-radius: 4px; }
+  #botLog .u { background: #5a3fd0; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  #botChips { display: flex; gap: 6px; overflow-x: auto; padding: 0 14px 10px; }
+  #botChips button { flex: none; background: var(--btn); color: var(--text); border: 1px solid var(--btnline); border-radius: 999px; padding: 8px 12px; font: 600 13px/1 "Avenir Next", -apple-system, sans-serif; cursor: pointer; }
+  #bot form { display: flex; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid var(--line); }
+  #bot input { flex: 1; min-width: 0; font: 16px/1.2 "Avenir Next", -apple-system, sans-serif; color: var(--text); background: var(--bg); border: 1px solid var(--btnline); border-radius: 12px; padding: 10px 12px; }
+  #bot form button { background: #5a3fd0; color: #fff; border: 0; border-radius: 12px; padding: 0 16px; font-size: 18px; cursor: pointer; }
 
   /* ---------- Water that rises as you scroll ---------- */
   .flood { position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: 0; pointer-events: none; background: linear-gradient(#2a7fd426, #0b35704d); }
@@ -294,7 +348,7 @@
 <div class="glow" id="glow" aria-hidden="true"></div>
 <div class="jungle" id="jungle" aria-hidden="true"></div>
 <div class="flood" id="flood" aria-hidden="true"><svg viewBox="0 0 2400 15" preserveAspectRatio="none"><path fill="#2a7fd426" d="M0 8 Q75 0 150 8 T300 8 T450 8 T600 8 T750 8 T900 8 T1050 8 T1200 8 T1350 8 T1500 8 T1650 8 T1800 8 T1950 8 T2100 8 T2250 8 T2400 8 V15 H0Z"/></svg></div>
-<div class="intro" id="intro" hidden><canvas id="introRain"></canvas><svg id="introEye" viewBox="0 0 64 64" aria-hidden="true"></svg><div class="iname" id="iname">River<b>Watch</b></div><div class="skip" data-i="skip">Tap to skip</div></div>
+<div class="intro" id="intro" hidden><canvas id="introRain"></canvas><svg id="introEye" viewBox="0 0 64 64" aria-hidden="true"></svg><div class="iname" id="iname">River<b>Watch</b></div><div class="hello" id="hello"></div><div class="skip" data-i="skip">Tap to skip</div></div>
 
 <div class="tools">
   <button id="bLang" aria-label="Español / English">ES</button>
@@ -314,6 +368,7 @@
   </svg>
   <h1>River<b>Watch</b></h1>
   <p class="sub" data-i="sub">A flash flood alarm for people swimming in rivers</p>
+  <button class="winner" id="winner"><span class="cup">🏆</span><span><b data-i="win">WINNER</b><small>Hecho en Osa 2026</small></span></button>
   <div class="who" data-i="who">Made by Mylo · Mentor Matthias<br>Mentor Room 18 · Physical build<br>Hecho en Osa 2026</div>
   <div class="tip" data-i="tip">Move your mouse or tilt your phone: the eye is watching</div>
   <button class="tilt-on" id="bTilt" data-i="bTilt">📱 Let the eye follow my phone</button>
@@ -468,6 +523,35 @@
   </div>
 </section>
 
+<!-- ================= GAMES ================= -->
+<section class="block" id="games">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker" data-i="kg">Games</div>
+      <h2 data-i="hg">Can you beat <span class="g">the flood?</span></h2>
+    </div>
+    <div class="games reveal">
+      <div class="card game">
+        <h3 data-i="g1">🏊 Everybody out!</h3>
+        <p data-i="g1p">The Squawky is sounding and a flood is coming. Tap each swimmer to send them to the bank before the water reaches them.</p>
+        <canvas id="g1cv" width="800" height="500" aria-label="Game: tap the swimmers"></canvas>
+        <div class="bar"><span id="g1score"></span><span id="g1lives"></span><span id="g1best"></span></div>
+        <div class="msg" id="g1msg" aria-live="polite"></div>
+        <button class="btn main" id="g1go">▶ Play</button>
+      </div>
+      <div class="card game">
+        <h3 data-i="g2">🧠 Be the sensor</h3>
+        <p data-i="g2p">Watch the water line. Splashes jump and drop straight back. A real flood keeps rising. Sound the alarm only for a real flood!</p>
+        <canvas id="g2cv" width="800" height="500" aria-label="Game: spot the real flood"></canvas>
+        <div class="bar"><span id="g2score"></span><span id="g2lives"></span><span id="g2best"></span></div>
+        <div class="msg" id="g2msg" aria-live="polite"></div>
+        <button class="btn alarm" id="g2alarm" data-i="g2alarm" disabled>🚨 SOUND THE ALARM</button>
+        <button class="btn main" id="g2go">▶ Play</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= THE SENSOR ================= -->
 <section class="block">
   <div class="wrap two">
@@ -617,12 +701,21 @@
   RiverWatch · Hecho en Osa 2026<br><span data-i="made">Made by Mylo</span>
 </footer>
 
+<!-- ================= SQUAWKY BOT ================= -->
+<button id="botBtn" aria-label="Ask Squawky Bot"><svg id="botEye" viewBox="0 0 64 64" aria-hidden="true"></svg></button>
+<div id="bot" role="dialog" aria-label="Squawky Bot" hidden>
+  <div class="top"><span>Squawky Bot<small data-i="botSub">Ask me about RiverWatch</small></span><button id="botX" aria-label="Close">×</button></div>
+  <div id="botLog" aria-live="polite"></div>
+  <div id="botChips"></div>
+  <form id="botForm"><input id="botIn" maxlength="200" autocomplete="off" aria-label="Your question"><button aria-label="Send">➤</button></form>
+</div>
+
 <script>
 (function () {
   "use strict";
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var $ = function (id) { return document.getElementById(id); };
-  var lang = "en";
+  var lang = "en", onWords = [];
 
   /* ---------- Español ---------- */
   var ES = {
@@ -678,6 +771,10 @@
     k11: "Más", h11: "Todo <span class=\"g\">RiverWatch</span>",
     a1: "📁 El código<span>Todo en GitHub</span>", a2: "🎤 Mis diapositivas<span>Del Demo Day</span>", a3: "🌊 La web en vivo<span>Necesita las placas conectadas</span>",
     made: "Hecho por Mylo",
+    win: "GANADOR", kg: "Juegos", hg: "¿Puedes ganarle <span class=\"g\">a la crecida?</span>",
+    g1: "🏊 ¡Todos fuera!", g1p: "El Squawky está sonando y viene una crecida. Toca a cada nadador para mandarlo a la orilla antes de que llegue el agua.",
+    g2: "🧠 Sé el sensor", g2p: "Mira la línea del agua. Las salpicaduras saltan y bajan enseguida. Una crecida de verdad sigue subiendo. ¡Toca la alarma solo si es de verdad!",
+    g2alarm: "🚨 TOCAR LA ALARMA", botSub: "Pregúntame sobre RiverWatch",
     skip: "Toca para saltar", bTilt: "📱 Que el ojo siga mi teléfono",
     shakeHint: "📱 ¿En un teléfono? Agítalo para que llueva. Toca el Squawky para oírlo.",
     tapme: "👆 Toca para que suene",
@@ -694,13 +791,19 @@
           surgeNoRadio: ["SURGE DETECTED", "The sensor sees a flood, but the radio is broken!"], lost: ["LINK LOST", "The Squawky can't hear the sensor. Don't treat this as safe."],
           noHb: ["NO HEARTBEAT…", "Waiting for the sensor's \"I'm alive\" message…"],
           flood: "🌧️ Make it rain upstream", again: "🌧️ Flood it again", breakR: "✂️ Break the radio", fixR: "🔧 Fix the radio",
-          soundOn: "🔊 Sound on", soundOff: "🔇 Sound off", copied: "Link copied!", waveAgain: "🌧️ Send another flood" },
+          soundOn: "🔊 Sound on", soundOff: "🔇 Sound off", copied: "Link copied!", waveAgain: "🌧️ Send another flood",
+          play: "▶ Play", replay: "↻ Play again", score: "Score ", best: "Best ", wave: "Wave ", over: "Game over! You scored ", newBest: "New best score! 🎉 ", hitF: "Yes! A real flood.", hitFast: "Super fast! +2", hitS: "False alarm! That was only a splash.", hitN: "False alarm! The river is calm.", miss: "Too slow! The flood got past you.",
+          hello: ["Hello! I'm watching the river for you.", "The sky is clear here. But what about upstream?", "I never sleep. Well, almost never.", "Seconds or minutes? I choose minutes."], back: ["You came back! I was watching for you.", "Good to see you again.", "Still watching. All calm so far.", "Welcome back. Want to beat your score?"],
+          ask: "Type a question…" },
     es: { ok: ["NORMAL", "El río está en su nivel normal."], rising: ["SUBIENDO", "El agua está por encima de lo normal. Vigilando…"],
           splash: ["SALPICADURA", "Una lectura rara no es una crecida. Sin alarma."], surge: ["¡CRECIDA!", "¡Alarma! El Squawky está sonando. Salgan del agua ya."],
           surgeNoRadio: ["¡CRECIDA!", "El sensor ve una crecida, ¡pero la radio está rota!"], lost: ["LINK LOST", "El Squawky no oye al sensor. No lo tomes como seguro."],
           noHb: ["SIN LATIDO…", "Esperando el mensaje \"estoy vivo\" del sensor…"],
           flood: "🌧️ Que llueva río arriba", again: "🌧️ Otra crecida", breakR: "✂️ Romper la radio", fixR: "🔧 Arreglar la radio",
-          soundOn: "🔊 Sonido sí", soundOff: "🔇 Sonido no", copied: "¡Enlace copiado!", waveAgain: "🌧️ Mandar otra crecida" }
+          soundOn: "🔊 Sonido sí", soundOff: "🔇 Sonido no", copied: "¡Enlace copiado!", waveAgain: "🌧️ Mandar otra crecida",
+          play: "▶ Jugar", replay: "↻ Jugar otra vez", score: "Puntos ", best: "Récord ", wave: "Ola ", over: "¡Fin del juego! Puntos: ", newBest: "¡Nuevo récord! 🎉 ", hitF: "¡Sí! Una crecida de verdad.", hitFast: "¡Rapidísimo! +2", hitS: "¡Falsa alarma! Solo era una salpicadura.", hitN: "¡Falsa alarma! El río está tranquilo.", miss: "¡Muy lento! La crecida se te pasó.",
+          hello: ["¡Hola! Estoy vigilando el río por ti.", "Aquí el cielo está despejado. ¿Y río arriba?", "Nunca duermo. Bueno, casi nunca.", "¿Segundos o minutos? Yo elijo minutos."], back: ["¡Volviste! Te estaba esperando.", "Qué bueno verte otra vez.", "Sigo vigilando. Todo tranquilo.", "Hola de nuevo. ¿Quieres superar tu récord?"],
+          ask: "Escribe una pregunta…" }
   };
   function w(k) { return W[lang][k]; }
   function setLang(l) {
@@ -984,6 +1087,7 @@
     $("bSound").textContent = soundOn ? w("soundOn") : w("soundOff"); $("bSound").classList.toggle("on", soundOn);
     $("bSnd").textContent = soundOn ? "🔊" : "🔇";
     if (waveDone) $("bWave").textContent = w("waveAgain");
+    onWords.forEach(function (f) { f(); });   // the games and the bot change language too
   }
 
   drawWater();
@@ -1182,31 +1286,228 @@
     };
   }, 1500);
 
-  /* ---------- Intro: rain, then the eye opens (first visit only) ---------- */
+  /* ---------- Confetti for the winner badge ---------- */
+  function confetti() {
+    if (reduce || document.querySelector(".confetti")) return;
+    var cv = document.createElement("canvas"); cv.className = "confetti"; document.body.appendChild(cv);
+    var c = cv.getContext("2d"), W = cv.width = innerWidth, H = cv.height = innerHeight, col = ["#ffd65a", "#8fc2ff", "#8b7dff", "#3ddc97", "#ff4d5e"], bits = [], last = performance.now(), age = 0;
+    for (var i = 0; i < 140; i++) bits.push({ x: W / 2, y: H * 0.5, vx: (Math.random() - 0.5) * W * 1.1, vy: -H * (0.3 + Math.random() * 0.8), r: Math.random() * 6, s: 5 + Math.random() * 7, c: col[i % 5] });
+    (function step(n) {
+      var dt = Math.min(0.05, (n - last) / 1000); last = n; age += dt; c.clearRect(0, 0, W, H); c.globalAlpha = Math.max(0, Math.min(1, 3.6 - age));
+      bits.forEach(function (b) { b.vy += H * 0.9 * dt; b.vx *= 0.985; b.x += b.vx * dt; b.y += b.vy * dt; b.r += dt * 6; c.save(); c.translate(b.x, b.y); c.rotate(b.r); c.fillStyle = b.c; c.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); c.restore(); });
+      if (age < 3.6) requestAnimationFrame(step); else cv.remove();
+    })(last);
+  }
+  $("winner").onclick = function () { confetti(); [523, 659, 784, 1047].forEach(function (hz, i) { setTimeout(function () { beep(hz, 0.25, 0.06); }, i * 120); }); };
+
+  /* ---------- Things both games share ---------- */
+  function readBest(k) { try { return +localStorage[k] || 0; } catch (e) { return 0; } }
+  function saveBest(k, v) { try { localStorage[k] = v; } catch (e) {} }
+  // step(dt) runs about 60 times a second while the game is on
+  function makeGame(id, step, draw) {
+    var g = { on: false, score: 0, lives: 3, best: readBest("rw-" + id), played: false, note: null }, last = 0;
+    g.ctx = $(id + "cv").getContext("2d"); g.ctx.setTransform(2, 0, 0, 2, 0, 0);
+    g.words = function () {
+      $(id + "score").textContent = w("score") + g.score; $(id + "best").textContent = w("best") + g.best;
+      $(id + "lives").textContent = "❤️".repeat(Math.max(0, g.lives)) + "🖤".repeat(3 - Math.max(0, g.lives));
+      $(id + "go").textContent = g.played ? w("replay") : w("play");
+      $(id + "msg").textContent = g.note ? g.note() : "";
+    };
+    g.say = function (key) { g.note = function () { return w(key); }; g.words(); };
+    g.hurt = function () { g.lives--; if (soundOn) beep(160, 0.3, 0.08); if (g.lives <= 0) g.end(); g.words(); };
+    g.end = function () {
+      if (!g.on) return;
+      g.on = false; g.played = true; $(id + "go").disabled = false;
+      var sc = g.score, nb = sc > g.best; if (nb) { g.best = sc; saveBest("rw-" + id, sc); confetti(); }
+      g.note = function () { return (nb ? w("newBest") : "") + w("over") + sc; };
+      if (g.onEnd) g.onEnd(); g.words();
+    };
+    g.start = function () { g.on = true; g.score = 0; g.lives = 3; g.note = null; $(id + "go").disabled = true; g.words(); last = performance.now(); requestAnimationFrame(loop); };
+    function loop(n) { if (!g.on) { draw(); return; } var dt = Math.min(0.05, (n - last) / 1000); last = n; step(dt); draw(); requestAnimationFrame(loop); }
+    onWords.push(g.words);
+    return g;
+  }
+
+  /* ---------- Game 1: Everybody out! ---------- */
   (function () {
-    var seen = false; try { seen = !!localStorage.rwIntro; } catch (e) {}
-    if (/[?&]intro=1/.test(location.search)) seen = false;
-    if (seen || reduce) return;
-    try { localStorage.rwIntro = "1"; } catch (e) {}
-    var intro = $("intro"), cv = $("introRain"), c2 = cv.getContext("2d"), ie = makeEye($("introEye")), start = Date.now(), done = false;
+    var W = 400, H = 250, TOP = 52, BOT = 198, swimmers = [], flood = -60, wave = 0, time = 0;
+    var g = makeGame("g1", step, draw), c = g.ctx;
+    function nextWave() {
+      wave++; flood = -50; swimmers = [];
+      var n = Math.min(10, 3 + wave);
+      for (var tries = 0; swimmers.length < n && tries < 400; tries++) {
+        var p = { x: 110 + Math.random() * 270, y: TOP + 22 + Math.random() * (BOT - TOP - 44), st: 0, ph: Math.random() * 6 };
+        if (swimmers.every(function (q) { return Math.hypot(q.x - p.x, q.y - p.y) > 36; })) swimmers.push(p);
+      }
+    }
+    function step(dt) {
+      time += dt; flood += Math.min(125, 40 + wave * 8) * dt;
+      swimmers.forEach(function (p) {
+        if (p.st === 1) {   // swimming to the nearest bank
+          p.y += p.dir * 105 * dt;
+          if (p.y < TOP - 12 || p.y > BOT + 12) { p.st = 2; g.score++; if (soundOn) beep(900, 0.08, 0.05); g.words(); }
+        }
+        if (p.st < 2 && g.on && flood > p.x - 6 && p.y > TOP && p.y < BOT) { p.st = 3; g.hurt(); }
+      });
+      if (g.on && flood > W + 30) nextWave();
+    }
+    function draw() {
+      c.fillStyle = "#14301f"; c.fillRect(0, 0, W, H);
+      c.fillStyle = "#1d4a30"; for (var i = 0; i < 14; i++) { c.beginPath(); c.arc(15 + i * 29, i % 2 ? 14 : 24, 11, 0, 7); c.arc(8 + i * 29, i % 2 ? 236 : 226, 11, 0, 7); c.fill(); }
+      c.fillStyle = "#1f62ad"; c.fillRect(0, TOP, W, BOT - TOP);
+      c.strokeStyle = "#5fa8ee66"; c.lineWidth = 2;
+      for (var k = 0; k < 9; k++) { var lx = (k * 53 + time * 45) % (W + 40) - 40, ly = TOP + 14 + (k * 37) % (BOT - TOP - 24); c.beginPath(); c.moveTo(lx, ly); c.quadraticCurveTo(lx + 10, ly - 5, lx + 20, ly); c.stroke(); }
+      if (flood > -50) {   // the flood: brown water with a foamy front
+        c.fillStyle = "#7a5230"; c.beginPath(); c.moveTo(0, TOP); c.lineTo(flood, TOP);
+        for (var y = TOP; y <= BOT; y += 8) c.lineTo(flood + Math.sin(y / 9 + time * 9) * 5, y);
+        c.lineTo(0, BOT); c.fill();
+        c.fillStyle = "#e9d9c4"; for (var fy = TOP + 5; fy < BOT; fy += 11) { c.beginPath(); c.arc(flood + Math.sin(fy / 9 + time * 9) * 5, fy, 5, 0, 7); c.fill(); }
+      }
+      swimmers.forEach(function (p) {
+        var b = p.st === 2 ? 0 : Math.sin(time * 5 + p.ph) * 2;
+        if (p.st === 3) { c.font = "20px sans-serif"; c.textAlign = "center"; c.fillText("🛟", p.x, p.y + 7 + b); return; }   // safe, but wet!
+        if (p.st === 0) { c.strokeStyle = flood > p.x - 90 ? "#ff4d5e" : "#ffffff55"; c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y + b, 15, 0, 7); c.stroke(); }
+        c.strokeStyle = "#ffcf9e"; c.lineWidth = 3; c.lineCap = "round"; c.beginPath();
+        if (p.st === 2) { c.moveTo(p.x - 6, p.y); c.lineTo(p.x - 10, p.y - 9); c.moveTo(p.x + 6, p.y); c.lineTo(p.x + 10, p.y - 9); } else { c.moveTo(p.x - 10, p.y + b + 4); c.quadraticCurveTo(p.x, p.y + b + 11, p.x + 10, p.y + b + 4); }
+        c.stroke(); c.fillStyle = "#ffcf9e"; c.beginPath(); c.arc(p.x, p.y + b, 6.5, 0, 7); c.fill();
+      });
+      if (wave && g.on) { c.fillStyle = "#fff"; c.font = "bold 13px Menlo, monospace"; c.textAlign = "right"; c.fillText(w("wave") + wave, W - 10, 20); }
+    }
+    $("g1cv").addEventListener("pointerdown", function (e) {
+      if (!g.on) return;
+      var r = this.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, hit = null, near = 28;
+      swimmers.forEach(function (p) { var d = Math.hypot(p.x - x, p.y - y); if (p.st === 0 && d < near) { near = d; hit = p; } });
+      if (hit) { hit.st = 1; hit.dir = hit.y < (TOP + BOT) / 2 ? -1 : 1; if (soundOn) beep(600, 0.05, 0.05); }
+    });
+    $("g1go").onclick = function () { wave = 0; nextWave(); g.start(); };
+    nextWave(); wave = 0; draw();
+  })();
+
+  /* ---------- Game 2: Be the sensor ---------- */
+  (function () {
+    var W = 400, H = 250, line = [], ev = null, wait = 1, round = 0, level = 0, tick = 0;
+    var g = makeGame("g2", step, draw), c = g.ctx;
+    function step(dt) {
+      var bump = 0;
+      if (!ev) {
+        level *= Math.pow(0.02, dt); wait -= dt;
+        if (wait <= 0) { round++; var r = Math.random(); ev = { type: r < 0.45 ? "flood" : r < 0.75 ? "splash" : "wobble", t: 0, size: 0.45 + Math.random() * 0.4, rise: Math.max(1.0, 2.8 - round * 0.08) }; }
+      } else {
+        ev.t += dt;
+        if (ev.type === "flood") { level = ev.t / ev.rise; if (level >= 1) { done(); g.say("miss"); g.hurt(); } }
+        else if (ev.type === "splash") { bump = ev.size * Math.exp(-ev.t * 9); if (ev.t > 0.6) done(); }
+        else { bump = 0.28 * Math.abs(Math.sin(ev.t * 7)) * (1 - ev.t / 1.4); if (ev.t > 1.4) done(); }
+      }
+      tick += dt;
+      while (tick > 0.025) { tick -= 0.025; line.push(Math.min(1.05, level + bump + (Math.random() - 0.5) * 0.02)); if (line.length > 160) line.shift(); }
+    }
+    function done() { ev = null; wait = Math.max(0.5, 1.6 - round * 0.04) * (0.6 + Math.random() * 0.8); }
+    function Y(v) { return 205 - v * 165; }
+    function draw() {
+      c.fillStyle = "#08101f"; c.fillRect(0, 0, W, H);
+      c.strokeStyle = "#1b2a44"; c.lineWidth = 1; for (var i = 1; i < 8; i++) { c.beginPath(); c.moveTo(i * 50, 0); c.lineTo(i * 50, H); c.stroke(); }
+      c.setLineDash([6, 5]); c.lineWidth = 1.5; c.strokeStyle = "#ff4d5e"; c.beginPath(); c.moveTo(0, Y(1)); c.lineTo(W, Y(1)); c.stroke(); c.strokeStyle = "#3ddc97"; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(W, Y(0)); c.stroke(); c.setLineDash([]);
+      if (line.length > 1) {
+        var x0 = W - (line.length - 1) * 2.5;
+        c.beginPath(); c.moveTo(x0, Y(line[0])); line.forEach(function (v, k) { c.lineTo(x0 + k * 2.5, Y(v)); });
+        c.strokeStyle = "#5ee7ff"; c.lineWidth = 3; c.lineJoin = "round"; c.stroke();
+        c.lineTo(W, H); c.lineTo(x0, H); c.closePath(); c.fillStyle = "#2a7fd455"; c.fill();
+      } else { c.fillStyle = "#2a7fd455"; c.fillRect(0, Y(0), W, H - Y(0)); }
+    }
+    function alarmNow() {
+      if (!g.on) return;
+      if (ev && ev.type === "flood") { var quick = level < 0.5; g.score += quick ? 2 : 1; if (soundOn) squawkSound(); g.say(quick ? "hitFast" : "hitF"); done(); }
+      else { g.say(ev ? "hitS" : "hitN"); if (ev) done(); g.hurt(); }
+    }
+    $("g2alarm").onclick = alarmNow;
+    g.onEnd = function () { $("g2alarm").disabled = true; };
+    $("g2go").onclick = function () { line = []; ev = null; wait = 1.2; round = 0; level = 0; $("g2alarm").disabled = false; g.start(); };
+    draw();
+  })();
+
+  /* ---------- Squawky Bot ---------- */
+  // Not a real AI: it looks for words in your question and picks an answer written
+  // here. So it works with no internet service, and nothing you type leaves your phone.
+  (function () {
+    // [words to look for, English answer, Spanish answer]. The first match wins.
+    var A = [
+      [/safe (now|today|to swim)|is it safe|flood(ing)? (right )?now|emergency|help me|segur[oa].*(nadar|ahora|hoy)|es seguro|emergencia|auxilio/, "I can't see any real river, so I can't tell you if it's safe. If the water rises, gets muddy or sounds louder, get out and go to high ground straight away. In an emergency in Costa Rica, call 911.", "No puedo ver ningún río de verdad, así que no sé si es seguro. Si el agua sube, se pone turbia o suena más fuerte, sal y ve a un lugar alto enseguida. En una emergencia en Costa Rica, llama al 911."],
+      [/phone number|address|where.*(live|school)|email|surname|last name|photo of|tel[eé]fono de|direcci[oó]n|d[oó]nde vive|apellido|correo/, "That's private! I only talk about RiverWatch.", "¡Eso es privado! Solo hablo de RiverWatch."],
+      [/\bwin\b|\bwon\b|winner|prize|hackathon|hecho en osa|gan[oóa]|premio/, "Yes! RiverWatch won at Hecho en Osa 2026. 🏆 Tap the gold badge at the top for confetti.", "¡Sí! RiverWatch ganó en Hecho en Osa 2026. 🏆 Toca la insignia dorada de arriba para ver confeti."],
+      [/break|broke|fail|stops? working|heartbeat|rompe|falla|latido/, "The sensor says \"I'm alive\" every 2 seconds. If that stops, the Squawky beeps and the website shows LINK LOST. A broken sensor never looks safe.", "El sensor dice \"estoy vivo\" cada 2 segundos. Si se calla, el Squawky pita y la web muestra LINK LOST. Un sensor roto nunca parece seguro."],
+      [/splash|fish|false alarm|leaf|\blog\b|salpic|\bpez\b|falsa/, "One splash can't set it off. The water has to stay high for several readings in a row. Try it in the \"Be the sensor\" game!", "Una salpicadura no la activa. El agua tiene que seguir alta varias lecturas seguidas. ¡Pruébalo en el juego \"Sé el sensor\"!"],
+      [/batter|power|solar|electric|bater[ií]a|energ[ií]a|aliment/, "For now the laptop powers it. The next step is batteries with solar power.", "Por ahora lo alimenta la laptop. Lo siguiente son baterías con energía solar."],
+      [/cost|price|expensive|cheap|money|how much is|cuesta|precio|caro|barato|dinero/, "About $20 in parts for one set: the sensor and the Squawky.", "Unos $20 en piezas por equipo: el sensor y el Squawky."],
+      [/wi-?fi|internet|signal|radio|how far|range|reach|se[ñn]al|alcance|lejos/, "The two boards talk by radio (ESP-NOW), so they need no Wi-Fi and no phone signal. It should reach hundreds of metres, but the full range hasn't been measured yet.", "Las dos placas hablan por radio (ESP-NOW), sin wifi ni señal de teléfono. Debería llegar a cientos de metros, pero aún no se ha medido el alcance completo."],
+      [/real river|tested|\btest|probad|probar|r[ií]o de verdad/, "Mylo's family and his mentor Matthias tried it, and the code was improved after that. It hasn't been tested on a real river yet.", "La familia de Mylo y su mentor Matthias lo probaron, y después se mejoró el código. Todavía no se ha probado en un río de verdad."],
+      [/next|future|plan|futuro|sigue|pr[oó]xim/, "Next: solar batteries, live river data on the website, weatherproof cases, and flashing lights for people who can't hear the alarm.", "Lo siguiente: baterías solares, datos del río en vivo, cajas a prueba de agua y luces para quien no oye la alarma."],
+      [/why|idea|story|cal\b|augustina|inspir|por ?qu[eé]|historia/, "Mylo's friends Cal and Augustina were caught in a flash flood with only seconds of warning. RiverWatch is meant to give people minutes.", "A Cal y Augustina, amigos de Mylo, los sorprendió una crecida con solo segundos de aviso. RiverWatch quiere darle a la gente minutos."],
+      [/who|mylo|made|maker|mentor|qui[eé]n|hizo|creador/, "Mylo made RiverWatch, with his mentor Matthias. It was his first physical build!", "Mylo hizo RiverWatch, con su mentor Matthias. ¡Fue su primera construcción física!"],
+      [/game|play|jueg|jugar/, "There are three! Make a flood, Everybody out! and Be the sensor. Scroll to the Games section and try to beat your best score.", "¡Hay tres! Haz una crecida, ¡Todos fuera! y Sé el sensor. Baja a la sección de Juegos e intenta superar tu récord."],
+      [/squawk|siren|alarm|loud|horn|noise|sirena|suena|bocina|ruido/, "The Squawky is a loud siren at the swimming spot. It plays for at least 20 seconds and keeps going until the water is back to normal.", "El Squawky es una sirena fuerte donde la gente nada. Suena al menos 20 segundos y sigue hasta que el agua vuelve a lo normal."],
+      [/sensor|ultrasonic|measure|echo|esp32|arduino|board|mide|ultras|placa/, "The sensor hangs above the river. It sends out sound too high for you to hear and times the echo, about 15 times a second. That tells it how high the water is.", "El sensor cuelga encima del río. Manda un sonido tan agudo que no lo oyes y mide el eco, unas 15 veces por segundo. Así sabe a qué altura está el agua."],
+      [/\bai\b|claude|code|program|robot|are you|\bbot\b|\bia\b|c[oó]digo|eres/, "I'm a tiny bot, not a real AI. I look for words I know and give the answer that fits. RiverWatch's code was made with Claude.", "Soy un bot pequeñito, no una IA de verdad. Busco palabras que conozco y doy la respuesta que encaja. El código de RiverWatch se hizo con Claude."],
+      [/how.*work|what is|what does|riverwatch|explain|c[oó]mo funciona|qu[eé] es|qu[eé] hace|explica/, "RiverWatch warns swimmers about flash floods. A sensor upriver sees the water rise, sends a radio message, and the Squawky sounds at the swimming spot before the water gets there.", "RiverWatch avisa a los nadadores de las crecidas. Un sensor río arriba ve subir el agua, manda un mensaje por radio y el Squawky suena donde se nada antes de que llegue el agua."],
+      [/^(hi|hey|hello|hola|buenas|yo)\b/, "Hello! Ask me anything about RiverWatch.", "¡Hola! Pregúntame lo que quieras sobre RiverWatch."],
+      [/thank|bye|cool|awesome|gracias|adi[oó]s|genial/, "Thank you! Stay safe in the river. 👁️", "¡Gracias! Ten cuidado en el río. 👁️"]
+    ];
+    var CHIPS = { en: ["How does it work?", "Did it win?", "What if it breaks?", "Why did Mylo build it?", "How much does it cost?", "Are you a real AI?"], es: ["¿Cómo funciona?", "¿Ganó?", "¿Y si se rompe?", "¿Por qué lo hizo Mylo?", "¿Cuánto cuesta?", "¿Eres una IA?"] };
+    var HI = { en: "Squawk! I'm Squawky Bot. Ask me about RiverWatch, or tap a question.", es: "¡Squawk! Soy Squawky Bot. Pregúntame sobre RiverWatch o toca una pregunta." };
+    var DUNNO = { en: "I don't know that one. Try asking how it works, what it costs, or what happens if it breaks.", es: "Esa no me la sé. Pregúntame cómo funciona, cuánto cuesta o qué pasa si se rompe." };
+    var eye = makeEye($("botEye")); eye.set(0); eyes.push(eye); nextBlink.push(3); extra.push(-10);
+    var log = $("botLog");
+    function add(who, text) { var d = document.createElement("div"); d.className = who; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+    function ask(q) {
+      q = q.trim(); if (!q) return;
+      add("u", q); var low = q.toLowerCase(), a = null;
+      for (var i = 0; i < A.length && !a; i++) if (A[i][0].test(low)) a = A[i][lang === "es" ? 2 : 1];
+      var d = add("b", "…"); extra[eyes.indexOf(eye)] = now();
+      setTimeout(function () { d.textContent = a || DUNNO[lang]; log.scrollTop = log.scrollHeight; if (soundOn) beep(1200, 0.06, 0.04); }, 450);
+    }
+    function words() {
+      $("botIn").placeholder = w("ask"); var box = $("botChips"); box.textContent = "";
+      CHIPS[lang].forEach(function (q) { var b = document.createElement("button"); b.type = "button"; b.textContent = q; b.onclick = function () { ask(q); }; box.appendChild(b); });
+    }
+    onWords.push(words);
+    function open(yes) { $("bot").hidden = !yes; if (yes && !log.children.length) add("b", HI[lang]); if (yes && finePointer) $("botIn").focus(); }
+    $("botBtn").onclick = function () { open($("bot").hidden); };
+    $("botX").onclick = function () { open(false); $("botBtn").focus(); };
+    $("bot").addEventListener("keydown", function (e) { if (e.key === "Escape") { open(false); $("botBtn").focus(); } });
+    $("botForm").onsubmit = function (e) { e.preventDefault(); ask($("botIn").value); $("botIn").value = ""; };
+  })();
+
+  /* ---------- Intro: you meet the eye every time ---------- */
+  function playIntro() {
+    if (reduce) return;
+    var been = false; try { been = !!localStorage.rwIntro; localStorage.rwIntro = "1"; } catch (e) {}
+    var intro = $("intro"), cv = $("introRain"), c2 = cv.getContext("2d"), ie = makeEye($("introEye")), start = Date.now(), done = false, flashed = false;
+    var lines = w(been ? "back" : "hello"); $("hello").textContent = lines[Math.floor(Math.random() * lines.length)];
     intro.hidden = false; ie.set(1);
-    var drops = []; for (var k = 0; k < 120; k++) drops.push({ x: Math.random(), y: Math.random(), v: 0.6 + Math.random() * 0.8 });
-    function finish() { if (done) return; done = true; intro.classList.add("out"); t0 = Date.now() - 1600; setTimeout(function () { clearInterval(timer); intro.remove(); }, 1000); }
+    var drops = []; for (var k = 0; k < 140; k++) drops.push({ x: Math.random(), y: Math.random(), v: 0.6 + Math.random() * 0.8 });
+    function finish() {
+      if (done) return; done = true; intro.classList.add("out"); t0 = Date.now() - 1600;
+      setTimeout(function () { clearInterval(timer); intro.remove(); if (scrollY < 50) confetti(); }, 1100);
+    }
     intro.addEventListener("click", finish);
     var timer = setInterval(function () {
       var t = (Date.now() - start) / 1000, W = cv.width = cv.clientWidth, H = cv.height = cv.clientHeight;
       c2.strokeStyle = "rgba(127,180,255,.35)"; c2.lineWidth = 1.2; c2.beginPath();
       drops.forEach(function (dr) { dr.y += dr.v * 0.02; if (dr.y > 1) { dr.y = -0.05; dr.x = Math.random(); } c2.moveTo(dr.x * W, dr.y * H); c2.lineTo(dr.x * W - 3, dr.y * H + 14); });
       c2.stroke();
-      ie.set(t < 0.9 ? 1 : 1 - ease((t - 0.9) / 1.3)); ie.step();
-      if (t > 2.0) $("iname").classList.add("on");
-      if (t > 3.6) finish();
+      if (t > 0.4 && !flashed) { flashed = true; intro.classList.add("flash"); }   // one soft flash of lightning
+      // It opens, looks left, looks right, finds you, and blinks hello
+      ie.tx = t < 1.7 ? 0 : t < 2.2 ? -5 : t < 2.8 ? 5 : 0; ie.tsize = t > 2.9 ? 6 : 4.6;
+      ie.set(done ? 0 : t < 0.6 ? 1 : Math.max(1 - ease((t - 0.6) / 1), blink(t - 3.2))); ie.step();
+      if (t > 1.5) $("iname").classList.add("on");
+      if (t > 2.8) $("hello").classList.add("on");
+      if (t > 5) finish();
     }, 16);
-  })();
+  }
 
   // Remember language and light mode from last time
   try { if (localStorage.rwLight) setTheme(true); if (localStorage.rwLang === "es") setLang("es"); } catch (e) {}
   refreshWords();
+  playIntro();   // last, so the eye already knows your language
 })();
 </script>
 </body>
